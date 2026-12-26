@@ -12,7 +12,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-HAIR_ALBEDO = ROOT / "assets/raiden-shogun/textures/gltf_embedded_1.png"
+HAIR_ALBEDO = ROOT / "assets/raiden-shogun/source/raiden_shogun 2_1.png"
 OUT_PATH = ROOT / "looks/raiden_hair_highlight.png"
 
 
@@ -125,7 +125,10 @@ def build(src: Image.Image) -> Image.Image:
 
 def main() -> None:
 	OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-	build(Image.open(HAIR_ALBEDO).convert("RGB")).save(OUT_PATH)
+	# The legacy source atlas is stored vertically flipped relative to the
+	# historical gltf_embedded_1.png layout that build() classifies.
+	src = Image.open(HAIR_ALBEDO).convert("RGB").transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+	build(src).save(OUT_PATH)
 	print(f"wrote {OUT_PATH}")
 
 
