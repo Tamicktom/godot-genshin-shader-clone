@@ -4,6 +4,128 @@ Este registro reúne as escolhas que explicam o comportamento atual e as alterna
 
 O [plano de refatoração](genshin-like-refactor-plan.md#decision-log) preserva o histórico inicial. Algumas decisões daquele plano mudaram. Por exemplo, hoje usamos testes numéricos junto das capturas e a Raiden tem um mapa angular próprio.
 
+<a id="demo"></a>
+## 26/12/2026 — Demonstração independente nas três cenas
+
+**Escolha.** A [R8](#raiden-r8) ainda dependia de um conjunto anterior para o retorno automático, e a cena da Ayaka exigia `looks/ayaka.tres` ao abrir. Para manter as câmeras, os controles e os passes reais do projeto, escolhemos [robôs procedurais](../scripts/demo/DemoRobot.cs) com [aparência gerada em memória](../scripts/demo/DemoPalette.cs). Uma cena paralela exigiria sincronizar controles e iluminação. Omitir a personagem deixaria o estúdio e o jardim sem alvo. Cada robô reúne as peças em sete malhas, usa a aplicação normal de `CharacterLook` e diferencia visor, juntas, metal e emissão. Os testes de cabelo, olhos humanos e costura do pescoço continuam exclusivos das personagens.
+
+**Seleção e enquadramento.** O [carregador](../scripts/LocalCharacterModel.cs) trata os caminhos como dados opcionais e verifica também as dependências diretas em `assets/` e `looks/`. Em desenvolvimento, tenta conversão preparada, conjunto antigo e robô, por personagem. A opção antiga pula a conversão. `--demo` e as exportações selecionam os robôs antes de consultar modelos. Mantivemos a ordem de carga da R8. A [montagem](../scripts/demo/DemoStage.cs) compensa a escala de cada importação e só reposiciona o trio completo. A [câmera](../scripts/FrameCharacterCamera.cs) reserva espaço para o painel na demonstração. As capturas que contêm robôs ficam em `screenshots/demo/` para preservar os controles anteriores.
+
+**Distribuição.** Os [presets](../export_presets.cfg) excluem também os modelos antigos e toda a pasta `looks/`, inclusive os mapas derivados. Excluir só as conversões conservava recursos privados nos pacotes gerados com `all_resources`. O [teste reproduzível](../README.md#standalone-demo) e os [resultados locais](references.md#demo) cobrem a importação sem modelos, a seleção parcial e a inspeção dos dois pacotes. A verificação de presença não detecta corrupção ou incompatibilidade de UVs. O [guia de restauração](../assets/README.md) continua necessário para reproduzir as personagens. A remoção de arquivos e a revisão do histórico seguem no [plano separado](repo-cleanup-audit/04-plano-de-execucao-sugerido.md).
+
+<a id="raiden-r8"></a>
+## 25/12/2026 — R8 seleciona a montagem completa e conserva a reversão
+
+**Aprovada para a pose estática nas três cenas.** A [R7](#raiden-r7) validou o acabamento em memória. Uma referência direta ao GLB antigo na [cena da personagem](../scenes/raiden-shogun.tscn) impediria a abertura sem esse arquivo. Repetir o preparo em cada cena criaria três pontos de manutenção. Escolhemos [empacotar antes de aplicar o shader](../tools/godot/pack_raiden.gd) a geometria, a espada, os marcadores e os materiais de origem. O recurso de aparência guarda os 12 slots. O [recorte de alfa](../scripts/resources/LookSlot.cs) da camada `AL1` é responsabilidade do [material](../scripts/ApplyCharacterLook.cs). Antes, o teste o ativava depois da montagem.
+
+O [instalador](../tools/prepare_raiden.py) invalida o manifesto antes dos bakes. O [carregador comum](../scripts/LocalCharacterModel.cs) confere os arquivos declarados e seleciona a aparência e a pose juntas. A ausência de uma textura obrigatória retorna ao conjunto anterior. Isso pressupõe que ele ainda esteja disponível. A [demonstração de 26/12](#demo) acrescenta uma alternativa quando ambos faltam. O manifesto verifica presença e importação, sem verificar a integridade de cada arquivo já instalado. O ZIP tem conferência própria de SHA-256.
+
+A carga do GLB anterior em `_Ready` alterou 20 pixels na área da Ayaka em `lineup_tight`. Antecipar somente essa carga para `_EnterTree` restaurou as 48 imagens da R1 em importação limpa. Mantivemos a ordem de Ayaka e Ganyu. O [estúdio e o jardim](../scripts/RaidenStudio.cs) compartilham os enquadramentos da pose com o [lookdev](../scripts/LookdevSweep.cs). Isolamos as três vistas `*_full` com a Raiden local porque um pixel da vizinha em `(3,59)` contaminava a medição da Ganyu. Preservamos os limites dos testes e os recortes do GLB anterior.
+
+**Encerramento no Godot 4.7 .NET.** O [diagnóstico local](references.md#raiden-r8) mostrou uma finalização tardia de `Godot.Collections.Array`. Liberar apenas a imagem da captura, os arrays de geometria ou os recursos temporários do compositor em ensaios separados não resolveu. Esperar pelos finalizadores sem solicitar uma coleta também falhou. Registramos uma coleta e espera únicas na saída da janela raiz quando a montagem local está ativa. O custo fica no encerramento, fora da renderização e das mudanças de cena. A causa exata da sobrevivência desse array não foi isolada. Rever a medida ao trocar o motor. A [reprodução](migracao-raiden.md#reproduzir-r8) cobre os dois modelos e os limites do teste de exportação.
+
+<a id="raiden-r7"></a>
+## 25/12/2026 — R7 separa o acabamento da roupa e da espada e afasta a trança da manga
+
+**Validada em pose estática no ensaio isolado.** A [medição do PMX](references.md#raiden-r7) revelou dois problemas no reaproveitamento das máscaras. As mangas e o laço compartilham regiões do atlas com o metal do corpo. A cor lilás de quase toda a lâmina satisfaz a regra de emissão anterior. Reduzir a intensidade global manteria as áreas iluminadas indevidas e enfraqueceria os emblemas.
+
+O [material de tecido](../tools/godot/check_raiden_finish.gd) recebe ID sem metal, oclusão própria e emissão desligada. O corpo mantém os emblemas a 3,0. A [máscara da espada](../tools/generate_emission_mask.py) seleciona os traços claros da lâmina e as incrustações a 1,15. A sobreposição `AL1` usa o alfa de `刀AL.png` para o recorte e a emissão a 0,85. A arma fica fora da oclusão da roupa e recebe o contorno do compositor. O [perfil dos bakes](../tools/godot/raiden_bake.gd) conserva as entradas e os destinos anteriores quando executado sem argumentos.
+
+A [pose da R4](#raiden-r4) deixava a trança atravessar a manga esquerda. Mudar a câmera ocultaria a interseção apenas em algumas vistas. O [preparo da R7](../tools/prepare_raiden_finish.py) gira a parte traseira de `发` e `BraidAccessory` ao redor de Z com transição suave de 0° a −17° entre Y = 16 e 14,8 em unidades locais. A mudança fica na cópia da R7. Os mapas faciais da R5 permaneceram idênticos. A [reprodução e os limites](migracao-raiden.md#reproduzir-r7) incluem o teste de interseção e as comparações em contraluz. A [decisão da R8](#raiden-r8) registra a integração e a escolha do modelo padrão.
+
+<a id="raiden-r6"></a>
+## 25/12/2026 — R6 usa os planos medidos e reduz o movimento perto das oclusões
+
+**Validada apenas no ensaio isolado.** O [teste da malha importada](references.md#raiden-r6) confirmou as quatro regiões UV da [P4.4](#p44) com V invertido. Reutilizar os planos e o corte em X do GLB posado ignoraria a simetria do PMX. O [material](../scripts/ApplyCharacterLook.cs) recebe a normal do disco em +X por `MirroredIrisAxis`. O [shader](../shaders/genshin_toon.gdshader) espelha X no outro olho. O valor zero conserva os planos do GLB anterior. A conversão de V da [R5](#raiden-r5) se estende à pintura e à classificação da íris. O mapa de detalhes é gerado localmente para manter o preparo independente do PNG histórico.
+
+Na primeira vista alta, a área conjunta dos reflexos no olho à direita da imagem subiu de 862 para 1.009 pixels, acima da tolerância de 10%. Redistribuímos o deslocamento vertical quando a câmera sobe, com fatores de 0,2 no branco e 1,5 no lilás. O resultado foi de 862 para 890 pixels. A −45°, dois pixels do lilás alcançaram a borda suavizada da íris. Reduzimos pela metade o deslocamento horizontal desse reflexo e acrescentamos uma verificação da borda.
+
+A −35° e −40° o movimento expunha parte do reflexo branco do olho distante. A área conjunta aumentava 11,4% e 13,7%. O início da transição de `smoothstep` no produto escalar entre a câmera e a normal do disco passou de 0,42 para 0,70, mantendo o fim em 0,82. A área conjunta se manteve constante nesses dois casos. O [teste ampliado](../tools/check_eye_parallax.py) também mede cada reflexo onde ambos são visíveis e mantém os limites originais. Os [resultados e comandos](migracao-raiden.md#reproduzir-r6) cobrem a pose estática. Revalidar com o acabamento da R7 antes de escolher o modelo padrão na [R8](migracao-raiden.md#r8).
+
+<a id="raiden-r5"></a>
+## 24/12/2026 — R5 projeta a iluminação em duas superfícies e preserva os controles de 1024
+
+**Validada na pose da R4.** A [inspeção local](references.md#raiden-r5) encontrou a borda facial no grupo `肌`. Limitar a projeção a essa superfície cortou a máscara junto à gola. A [montagem](../tools/godot/check_raiden_pose.gd) usa o mesmo mapa nos slots Skin e Body com o filtro de pele. As únicas superfícies com amostras ativas foram `肌` e `体`. O modelo anterior continua com Body e Legs e os [mapas originais](#pescoco).
+
+A ponta do nariz corresponde à região dos controles quando se inverte V. O [shader](../shaders/genshin_toon.gdshader) faz essa conversão no espaço pintado da face e da projeção apenas quando `FlipFaceControlV` está ativo. Inverter os atlas inteiros quebraria a correspondência direta validada na [R3](#raiden-r3). Conservamos a curva da [P4.3.3](#p433), a cobertura e o [relevo](#relevo).
+
+Na vista esquerda a −60°, os atlas comprimidos deram um salto mediano de 3,67 contra 6,33 sem mistura. O critério de reduzir o salto à metade falhou. Com os mesmos PNGs importados sem perdas, a mediana caiu para 2,33 contra 5,67. O [preparo](../tools/prepare_raiden_face.py) mantém os mipmaps nos albedos e separa essas cópias do estudo anterior. O custo de memória das texturas maiores deve ser revisto antes da troca padrão. Separar a pasta de albedos também evita a colisão entre `Raiden_Face.png` e `raiden_face.png` em discos que ignoram a caixa dos nomes.
+
+Os [testes e limites da R5](migracao-raiden.md#reproduzir-r5) cobrem esta pose e o enquadramento de teste. A [R6](#raiden-r6) acrescentou a paralaxe. A troca de modelo fica para R8.
+
+<a id="raiden-r4"></a>
+## 24/12/2026 — R4 fixa a pose aberta e prende a espada ao pulso direito
+
+**Validada nas três cenas em ensaio isolado.** A [referência do projeto e as medições locais](references.md#raiden-r4) mostram a mão aberta e uma espada comprida demais para apontar para o chão na escala do corpo. Escolhemos [elevar o braço e orientar a manga separadamente](../tools/prepare_raiden_pose.py), preservando a abertura dos dedos. A [montagem no Godot](../tools/godot/check_raiden_pose.gd) reduz a espada a 81% e a prende ao pulso. Inclinar a lâmina para fora mudaria a silhueta. Fechar a mão exigiria outra referência e uma pose nova para os dedos.
+
+Mantivemos a cabeça frontal e os pés do PMX. Usamos a base medida da face, duas solas paralelas e [câmeras fixas](../scripts/LookdevSweep.cs). Reutilizar a translação, o giro e os pontos de contato do GLB anterior deslocaria o modelo, a luz e as sombras no piso. A comparação de `AL1` mostrou detalhes violetas localizados no cabo. Mantemos o recorte de alfa e um slot separado para a arma, sem decidir a emissão nesta etapa.
+
+A [R7](#raiden-r7) substitui a posição de repouso da trança e define o acabamento da espada na candidata. A [reprodução da R4](migracao-raiden.md#reproduzir-r4) confirma o encaixe e a regressão. A pose é estática e a empunhadura é uma escolha visual. A [R5](migracao-raiden.md#r5) usará esta malha para o rosto e o pescoço. A seleção padrão permanece reservada à R8.
+
+<a id="raiden-r3"></a>
+## 24/12/2026 — R3 mantém as UVs do PMX e compõe apenas a cobertura necessária
+
+**Validada em estudo isolado.** Os [testes de UV e cobertura](references.md#raiden-r3) mostraram que o Godot mantém as coordenadas da R2. O [preparo da R3](../tools/prepare_raiden_materials.py) conserva os albedos nessa orientação e adapta a convenção de V somente ao calcular os IDs. Inverter todos os atlas deslocaria olhos e detalhes assimétricos. A paralaxe permanece desligada até a revisão dos recortes em R6.
+
+A roupa da Raiden é opaca e 1.984 triângulos de pele só existem em `肌`. Remover esse grupo inteiro abriria lacunas. Manter as duas camadas opacas repetiria 1.204 faces. Usamos o alfa da pele para compor a cor e mantivemos uma superfície por triângulo. A [tabela de materiais](migracao-raiden.md#r3) separa os componentes do vestido e da trança e usa o slot 1 para pele enquanto a espada está ausente.
+
+A [verificação da R3](migracao-raiden.md#reproduzir-r3) usa a cena principal em memória. A seleção de F5 permanece inalterada. As vistas estáticas permitem avançar à pose. A sombra facial, o pescoço e os acabamentos dependentes da pose ainda precisam de validação.
+
+<a id="raiden-r2"></a>
+## 24/12/2026 — R2 preserva os grupos e a precisão das duas malhas
+
+**Concluída para inspeção.** A [diferença dos cabeçalhos](references.md#raiden-plano) é localizada. Estendemos o [leitor comum](../tools/static_pmx.py) para as duas combinações medidas, evitando duplicar a leitura da espada. O [preparo](../tools/prepare_raiden.py) cria GLBs independentes em escala 1 com todos os grupos. Fundir camadas ou posicionar a espada agora impediria comparar a cobertura e a pose com o pacote original.
+
+A [importação padrão](references.md#raiden-r2) anulou a área de uma face de `体`. Em vez de descartar a face ou mudar a precisão do projeto inteiro, inicializamos as duas prévias sem compressão de malha. A [verificação de orientação](../tools/godot/check_raiden_preview.gd) passou em todas as faces. A [reprodução da R2](migracao-raiden.md#reproduzir-r2) registra os limites e a regressão dos modelos existentes. O teste valida a geometria rígida. A aparência e a pose em cena dependem de R3 e R4.
+
+<a id="raiden-r1"></a>
+## 24/12/2026 — Conservar o estado local e as falhas da referência R1
+
+**R1 concluída.** O commit isolado não contém as migrações locais de Ayaka e Ganyu. Usamos duas cópias limpas de cache com as mesmas entradas da árvore de trabalho e [48 controles repetidos](references.md#raiden-r1). Reaproveitar imagens antigas misturaria seleções de modelos e ordens de captura. Reservamos os caminhos privados no [Git](../.gitignore) e nos [presets de exportação](../export_presets.cfg).
+
+Manter a mão aberta como referência em [R4](migracao-raiden.md#r4). Preservar a sequência do jardim e os testes atuais de contraste. Ajustar seus limites agora esconderia as [falhas anteriores à migração](raiden-r1.md#falhas). A R2 pode avançar de forma independente. Em R5 e R8, comparar os recortes com o GLB anterior e investigar qualquer piora antes da troca. Os pacotes com arquivos de prova validam os filtros. A verificação dos futuros recursos convertidos fica para R8.
+
+<a id="raiden-plano"></a>
+## 24/12/2026 — Separar a conversão da Raiden do ajuste da pose e da espada
+
+**Planejada, sem mudança na cena.** Os [dois PMX do pacote](references.md#raiden-plano) exigem leituras diferentes e não definem juntos a empunhadura. Uma troca única dificultaria distinguir erros de UV, sobreposição de superfícies, pose e iluminação. O [plano em oito etapas](migracao-raiden.md) prevê validar primeiro a personagem sem arma e com a paralaxe desligada. Depois, [fixar pose, eixos da cabeça e encaixe da espada](migracao-raiden.md#r4) antes de gerar mapas de contato e recalibrar os olhos.
+
+A [correspondência UV](comparacao-modelos-pmx.md#raiden) permite testar os recortes antigos da íris. Reaproveitar diretamente os planos dos olhos e os mapas da pose antiga poderia deslocar reflexos e sombras. O GLB anterior continua como referência até a [validação nas três cenas e o teste de reversão](migracao-raiden.md#r8). A viabilidade da pega na pose de repouso e a função da camada `AL1` ainda dependem de inspeção visual.
+
+<a id="ganyu-local"></a>
+## 21/12/2026 — Ganyu local com cobertura e emissão separadas
+
+**Em uso na pose estática quando preparada.** O [pacote da Ganyu](references.md#ganyu-local) usa o alfa para separar pele e roupa, enquanto o FBX anterior guarda a emissão nesse canal. Sobrepor duas malhas opacas também duplicaria a pele. O [conversor](../tools/prepare_ganyu.py) compõe um atlas RGB e retém uma cópia da geometria. A [aparência local](../tools/ganyu_pmx.tres.in) isola os 20 triângulos da Visão e distingue a íris do cabelo. O shader compartilhado continua igual.
+
+O primeiro teste detectou a projeção do pescoço a 53,24 cm do rosto em peças que compartilham UVs. Habilitar a mistura apenas em `服` reduziu a distância máxima a 5,81 cm. Os [controles de materiais](../tools/godot/check_ganyu_model.gd), [emissão](../tools/check_ganyu_emission.py) e [continuidade](migracao-ganyu.md#validacao) passaram. Mantivemos a pose do pacote, com braços mais abertos, e a altura e a câmera de referência do FBX. A equivalência em movimento permanece sem validação.
+
+O [leitor PMX](../tools/static_pmx.py) e o [carregador](../scripts/LocalCharacterModel.cs) atendem também à [Ayaka](#ayaka-local). A Ganyu instala a própria configuração depois dos bakes, o que permite iniciar sem os arquivos do FBX e retornar com `--ganyu-legacy` quando disponíveis. Preservamos os modelos anteriores para comparação. A publicação e a limpeza do histórico continuam separadas da validação local.
+
+<a id="ayaka-local"></a>
+## 21/12/2026 — Ayaka local para a pose estática
+
+**Em uso quando a conversão está instalada.** A [inspeção dos pacotes](#comparacao-pmx) encontrou correspondência de UVs e diferenças na roupa. O [conversor específico](../tools/prepare_ayaka.py) mantém os atlas, a forma das mangas do pacote e os grupos visíveis usados pelo shader. Escolhemos a malha rígida para a pose demonstrada. Importar a cadeia de controles MMD por Blender acrescentaria uma dependência sem testar animação nesta etapa. O [carregador](../scripts/LocalCharacterModel.cs) seleciona um único modelo e permite voltar ao GLB anterior com `--ayaka-legacy`.
+
+Mantivemos o shader e os mapas de controle. Os dois bakes gerados com o GLB novo passaram em cópia isolada. Substituir os mapas versionados agora mudaria a referência por uma diferença visual mínima. O [teste dos materiais](../tools/godot/check_ayaka_model.gd) confirmou os sete slots. A [validação local](migracao-ayaka.md#evidência-local) passou nos 34 casos de emenda. A referência independente usa a mesma malha e a mistura desligada porque a troca de geometria invalida a igualdade com os originais antigos. Preservamos os enquadramentos da [câmera](../scripts/FrameCharacterCamera.cs) e do [lookdev](../scripts/LookdevSweep.cs) para evitar atribuir deslocamentos da câmera ao shader.
+
+Os [limites do pacote](references.md#ayaka-local) motivam a exclusão da conversão do Git e dos dois presets de exportação. A versão anterior continua no histórico e nos pacotes de teste. A validação abrange o uso local e a pose estática. Animação, publicação e limpeza continuam pendentes.
+
+<a id="comparacao-pmx"></a>
+## 21/12/2026 — Ordem dos ensaios após a inspeção dos PMX
+
+**Análise estática concluída.** As etapas de [Ayaka](#ayaka-local) e [Ganyu](#ganyu-local) já avançaram. Manter a ordem Ayaka, Ganyu e Raiden do [plano](migracao-modelos-oficiais.md). A [comparação dos pacotes](comparacao-modelos-pmx.md) encontrou UVs correspondentes em todos os triângulos da Ayaka e quatro atlas principais idênticos em RGBA. Ela permite avaliar a conversão antes de alterar o shader. A [origem e os limites dos pacotes](references.md#modelos-oficiais) continuam separados da validação de compatibilidade.
+
+A substituição direta arriscaria interpretar o alfa da roupa da Ganyu como emissão e misturar as camadas da íris da Raiden. Testar primeiro o isolamento da Visão e a orientação de V. A classificação da [P4.4](#p44) separou os 232 triângulos da íris após a inversão de V nos dados brutos. O comportamento do importador e os planos dos olhos ainda precisam ser medidos. Não aplicar uma inversão global antecipada.
+
+O controle definido nesta etapa foi preservar o visual e testar uma cópia isolada. A [matriz de aceitação](migracao-modelos-oficiais.md#4-critérios-de-aceitação) inclui rosto, pescoço, olhos e materiais. A análise não substitui esses testes e não altera o fluxo de execução atual.
+
+<a id="migracao-modelos"></a>
+## 20/12/2026 — Recebimento dos modelos para comparação
+
+**Em vigor apenas para o recebimento.** Reservamos `model-inbox/` com [exclusão local do Git](../model-inbox/.gitignore) e [marcador do Godot](../model-inbox/.gdignore). Copiar pacotes sobre `assets/` misturaria entradas ainda não verificadas com as cenas de referência. A pasta separada preserva os nomes originais e permite avaliar cada [fonte e seus limites](references.md#modelos-oficiais) antes de converter.
+
+O [plano de migração](migracao-modelos-oficiais.md) propõe testar Ayaka, Ganyu e Raiden nessa ordem. A [projeção do pescoço](#pescoco) depende da pose e a [paralaxe da Raiden](#p44) depende da distribuição das UVs. As validações posteriores de [Ayaka](#ayaka-local) e [Ganyu](#ganyu-local) cobrem as duas primeiras personagens. Para conferir a exclusão sem criar um arquivo, executar `git check-ignore -v --no-index model-inbox/ayaka/pacote.zip` na raiz. O recebimento não altera as cenas nem inicia a limpeza do histórico.
+
 ## P4.4
 
 **Paralaxe dos olhos · Ativa apenas no slot Iris da Raiden.** Na P4.3.3, a profundidade entre pupila e reflexos dependia da geometria original. Para acentuar o movimento relativo observado no [estudo de Butteruni](references.md#paralaxe-dos-olhos), usamos as quatro partes que já existem em cada olho. Isso preserva a pintura da Raiden e dispensa novas texturas.
@@ -64,7 +186,7 @@ Na P3.7, preservamos a direção horizontal para as bochechas e usamos a elevaç
 
 **Em uso na Raiden, Ganyu e Ayaka.** A iluminação facial e a iluminação do corpo divergiam na mandíbula. Projetamos as UVs faciais no alto do pescoço e misturamos a sombra, a rampa e a contribuição do cenário até voltar ao material do corpo. Isso preserva o albedo e limita a alteração à região da emenda.
 
-O cálculo da Ayaka considera os ossos e a pose importada do GLB. O mapa do rosto vem do FBX. A Ganyu usa a malha rígida na importação atual. Mudanças de pose, escala ou UVs exigem revalidar a projeção. A [investigação da emenda](face-neck-validation.md) reúne causas, imagens, testes e limites.
+O cálculo original da Ayaka considera os ossos e a pose importada do GLB. O mapa do rosto vem do FBX. A [conversão local](#ayaka-local) preserva esses mapas e usa a geometria rígida na pose equivalente. A [Ganyu local](#ganyu-local) usa uma malha rígida com novos mapas. O FBX anterior mantém a projeção original. Mudanças de pose, escala ou UVs exigem revalidar a projeção. A [investigação da emenda](face-neck-validation.md) reúne causas, imagens, testes e limites.
 
 <a id="ambiente"></a>
 ## P4.0 a P4.3 — Iluminação e ambiente

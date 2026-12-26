@@ -6,15 +6,46 @@ The shader stack is **opt-in** and **data-driven**. Character shading lives in `
 
 The [reference guide](docs/references.md) lists the sources and their limits. The [decision log](docs/decisions.md) explains the choices behind the current shader and which earlier approaches remain available for comparison. Both documents are in Brazilian Portuguese.
 
+## Standalone demo
+
+The lineup, studio and coastal garden run without `assets/`, `looks/` or `model-inbox/`. The project builds three [explorer robots](scripts/demo/DemoRobot.cs) and their [seven material slots](scripts/demo/DemoPalette.cs) in memory. They use the same toon shader, hull outlines, metal matcap and compositor as the optional characters.
+
+Set `GODOT` to the Godot 4.7 .NET executable and run these commands from the root with the .NET 8 SDK installed.
+
+```bash
+dotnet build
+"$GODOT" --headless --path . --import
+"$GODOT" --path . -- --demo
+```
+
+**F5** selects each prepared local character, then its previous model if available, then a robot. Use `--demo` to force all three robots even with local models or legacy flags. Both desktop [export presets](export_presets.cfg) exclude the models, private looks, archives and screenshots. Exported builds always use robots. The repository still contains the older source files. See [optional assets and restoration](assets/README.md) before packaging source code.
+
+- **Tab** toggles the sidebar. Drag to orbit, scroll to zoom, use the arrows for the sun and **Space** for rotation. In the lineup, **3–5** frame individual robots and **6–8** frame their visors.
+- Choose **Estúdio** or **Jardim Costeiro** for the orange robot. Keys **5–9**, **0**, **X** and **/** frame the hand, arm, shoulder, back, profile, chest, boots and eyes. Facial maps, hair, sword and neck tests require the corresponding character.
+- Any scene containing a robot writes its automatic preview or sweeps under the ignored `screenshots/demo/` directory. The sweep keys stay compatible with existing commands. For example, the following captures go to `screenshots/demo/lookdev/`.
+
+```bash
+"$GODOT" --path . -- --demo --lookdev --lookdev-framings=lineup_tight --lookdev-variants=ramp,shade,metalmask
+"$GODOT" --path . res://scenes/raiden_outdoor.tscn -- --demo --lookdev --lookdev-framings=raiden_outdoor --lookdev-variants=ramp,sunset,night
+```
+
+Run `python3 tools/validate_demo.py --godot "$GODOT"` to build and import a temporary copy with no character resources or cache, start the main scene and [check all three scenes](tools/godot/check_demo.gd) headlessly. Add `--exports` to inspect temporary Linux and Windows ZIP packs generated from the **original checkout** with the desktop export templates installed. To test forced selection in place, run `"$GODOT" --headless --path . -s res://tools/godot/check_demo.gd -- --demo`.
+
+When running a Linux release from a FAT volume mounted with `showexec`, extract `demo.tar.gz` into a directory on a native Linux filesystem first. Run `./demo.x86_64` there. The Windows build is a standalone `demo.exe`.
+
+## Optional character studies
+
+The [official model migration plan](docs/migracao-modelos-oficiais.md) and the [PMX comparison](docs/comparacao-modelos-pmx.md) describe the local packages and the scope of the checks. Keep downloaded archives in `model-inbox/{ayaka,ganyu,raiden-shogun}/`. Git and Godot ignore these local inputs. All three characters prefer their prepared local conversions. The [Raiden migration plan](docs/migracao-raiden.md) covers both the character and her separate sword. The [R1 baseline](docs/raiden-r1.md#reproducao) documents the 48 repeatable controls and two existing facial contrast test failures. Keep these captures in the ignored `screenshots/raiden-migration/` directory.
+
 ## Current state
 
 | Piece | Status |
 | --- | --- |
 | Main scene | `scenes/main.tscn` — day sky, grass ground, glow, camera, character lineup |
-| Outdoor reference | [Coastal garden](scenes/raiden_outdoor.tscn) — Raiden with a day/night cycle, local lights and a tea room |
+| Outdoor reference | [Coastal garden](scenes/raiden_outdoor.tscn) — Orange robot or Raiden with a day/night cycle, local lights and a tea room |
 | Indirect light | Sky, floor and lantern color on shaded surfaces. Press **Q** for the P4.2 comparison. |
 | Color grade | Adaptive HDR finishing in the garden and studio. Press **G** to isolate its effect. |
-| Demo characters | Raiden, Ayaka, Ganyu under `assets/` (lineup in `Characters`) |
+| Demo characters | Three procedural robots or locally installed characters |
 | Look data | `looks/{raiden_shogun,ayaka,ganyu}.tres` + shared presets under `materials/presets/` |
 | Toon shading | Applied via look tables on each character scene |
 | Shadow ramp | Per-character ramp (`looks/ramps/`) + per-pixel material IDs (`looks/material_id/`) |
@@ -27,7 +58,150 @@ Engine: **Godot 4.7 .NET** (Forward Plus). Main scene is set in `project.godot`.
 
 The demo characters slow-spin via `SpinY.cs` so lighting and outlines can be judged from every angle.
 
+## Local Ayaka model
+
+Place the [inspected ZIP](docs/comparacao-modelos-pmx.md#entradas-e-procedência) at `model-inbox/ayaka/ayaka.zip`. From the project root, with Python 3.11+ and `GODOT` set to the Godot 4.7 .NET binary, run
+
+```bash
+python3 tools/prepare_ayaka.py
+dotnet build
+"$GODOT" --headless --path . --import
+timeout -s INT 30 "$GODOT" --headless --path . -s res://tools/godot/check_ayaka_model.gd
+```
+
+F5 now loads the static pose from `assets/ayaka/official/`. Without the conversion the demo loads the previous model if available. Use `"$GODOT" --path . -- --ayaka-legacy` to select it explicitly. The same flag works alongside `--lookdev`. Compare `ayaka_standing` (head to toe) and `ayaka_profile` (isolated head) without changing the historical `ayaka_full` crop.
+
+The [migration report](docs/migracao-ayaka.md) covers the sleeve change, local checks and independent reference captures. Git and both export presets exclude the conversion.
+
+## Local Ganyu model
+
+Place the [inspected ZIP](docs/comparacao-modelos-pmx.md#entradas-e-procedência) at `model-inbox/ganyu/ganyu.zip`. Use Python 3.11+, Pillow 12.1 or newer, the .NET SDK and the same Godot 4.7 .NET binary.
+
+```bash
+dotnet build
+python3 tools/prepare_ganyu.py --godot "$GODOT"
+timeout -s INT 60 "$GODOT" --headless --path . -s res://tools/godot/check_face_neck_plane.gd
+```
+
+The preparation script converts the static pose, combines skin and clothing, generates material IDs, imports the mesh, bakes facial and neck maps and verifies the selected materials. F5 prefers the prepared model. Its [look template](tools/ganyu_pmx.tres.in) and the model are installed together under `assets/ganyu/official/`. Git and both export presets exclude this directory.
+
+Use `--ganyu-legacy` after `--` to return to the FBX and its original look. Without a prepared conversion this is automatic if the FBX and its look exist. The Ayaka and Ganyu switches work independently. Opt-in lookdev views `ganyu_standing`, `ganyu_profile` and `ganyu_vision` isolate Ganyu. See the [validation report](docs/migracao-ganyu.md) for comparisons and limitations.
+
+## Local Raiden and sword
+
+Place the [inspected ZIP](docs/comparacao-modelos-pmx.md#entradas-e-procedência) at `model-inbox/raiden-shogun/shogun.zip`. With Python 3.11+, Pillow 12.1+, the .NET SDK and `GODOT` set to Godot 4.7 .NET, run the following from the project root. The [R8 installer](tools/prepare_raiden.py) runs the earlier conversion and bake steps for you.
+
+```bash
+dotnet build
+python3 tools/prepare_raiden.py --godot "$GODOT"
+```
+
+F5, both F6 scenes and lookdev now select the prepared static character, sword and look together. Keep the whole ignored `assets/raiden-shogun/official/` directory. If the installation is missing or a required local texture is absent, the loader selects the previous Raiden when available. Force that selection with `"$GODOT" --path . -- --raiden-legacy`. The flag also works alongside `--ayaka-legacy`, `--ganyu-legacy` and `--lookdev`. The `legacy` lookdev variant changes shader settings only.
+
+The [R8 report](docs/migracao-raiden.md#reproduzir-r8) covers the three scenes, camera controls, regression checks and export limits. For the integrated visual checks, prepare Ayaka and Ganyu as above and run
+
+```bash
+python3 tools/validate_raiden.py --godot "$GODOT"
+```
+
+This opens Forward+ windows and writes separate captures under `screenshots/raiden-migration/r8/`. Add `--display-driver x11` on Linux to match the test setup. The optional `--compare-r1` also requires a clean import and the original 48 private R1 controls.
+
+### Earlier conversion studies
+
+The commands below reproduce individual stages. Running the preview command without `--godot` only prepares R2. After modifying any intermediate data, rerun the complete installer to refresh the runtime assembly.
+
+### Raiden and sword previews
+
+Place the [inspected ZIP](docs/comparacao-modelos-pmx.md#entradas-e-procedência) at `model-inbox/raiden-shogun/shogun.zip`. With Python 3.11+, Pillow and Godot 4.7 .NET, run the [R2 geometry check](docs/migracao-raiden.md#reproduzir-r2).
+
+```bash
+python3 tools/prepare_raiden.py
+dotnet build
+"$GODOT" --headless --path . --import
+timeout -s INT 30 "$GODOT" --headless --path . -s res://tools/godot/check_raiden_preview.gd
+```
+
+Inspect `Raiden.glb`, `Sword.glb` and `inventory.json` under the ignored `assets/raiden-shogun/official/r2/` directory. Both rigid previews retain every surface, including overlapping layers. The sword is separate and the previews use basic opaque materials.
+
+### Isolated Raiden material study
+
+Use the same ZIP and dependencies for [R3](docs/migracao-raiden.md#reproduzir-r3). The conversion reads the archive directly and leaves the R2 previews intact.
+
+```bash
+python3 tools/prepare_raiden_materials.py
+dotnet build
+"$GODOT" --headless --path . --import
+timeout -s INT 30 "$GODOT" --headless --path . -s res://tools/godot/check_raiden_materials.gd
+"$GODOT" --path . --resolution 1280x720 -s res://tools/godot/check_raiden_materials.gd -- --lookdev
+```
+
+The check loads the candidate from `assets/raiden-shogun/official/r3/` in memory. It uses the resting pose without the sword, eye parallax or pose-specific maps. The sweep writes 20 private images to `screenshots/raiden-migration/r3/`. Use `--lookdev-framings=front,back,profile,face,obi` and `--lookdev-variants=ramp,albedo,dbg_slot,rampid` to select a subset.
+
+### Isolated Raiden pose and sword
+
+After R2 and R3, prepare the [R4 static pose](docs/migracao-raiden.md#reproduzir-r4). The posed GLB references the R3 atlases. Keep the separate R2 sword in place.
+
+```bash
+python3 tools/prepare_raiden_pose.py
+dotnet build
+"$GODOT" --headless --path . --import
+timeout -s INT 30 "$GODOT" --headless --path . -s res://tools/godot/check_raiden_pose.gd
+"$GODOT" --path . --resolution 1280x720 -s res://tools/godot/check_raiden_pose.gd -- --lookdev --studio
+```
+
+Replace `--studio` with `--outdoor` for the garden or omit it to isolate Raiden in the main scene. Append `--no-al1` for the sword without the violet accents or `--no-sword` for the open hand. The seven views per scene go to `screenshots/raiden-migration/r4/{al1,blade,bare}/`. The check tests the grip, intersections, floor clearance and rotation.
+
+### Isolated Raiden face and neck
+
+After R4, run the [R5 face study](docs/migracao-raiden.md#reproduzir-r5) with Pillow 12.1+ and Godot 4.7 .NET. Omit `--validate` for headless baking and projection checks only.
+
+```bash
+dotnet build
+python3 tools/prepare_raiden_face.py --godot "$GODOT" --validate
+```
+
+The windowed Forward+ checks write 1280×720 captures to `screenshots/raiden-migration/r5/`. On Linux, add `--display-driver x11` to reproduce the tested configuration. The five local maps and two lossless albedo imports live in `assets/raiden-shogun/official/r5/`. Keep R2 through R4 installed. To inspect selected light angles after preparation, run
+
+```bash
+"$GODOT" --path . --resolution 1280x720 -s res://tools/godot/check_raiden_pose.gd -- \
+  --raiden-r5 --studio --lookdev --lookdev-framings=raiden_studio_angle_67,raiden_studio_angle_90,raiden_studio_angle_115 --lookdev-variants=ramp,shade
+```
+
+The R5 switch applies only to the study scripts. The default scenes, historical face controls and regular lookdev captures remain separate. Eye parallax stays off in the R5 study.
+
+### Isolated Raiden eye parallax
+
+Keep R2 through R5 installed. The [R6 study](docs/migracao-raiden.md#reproduzir-r6) generates a local head control map and checks both iris planes and all 232 triangles. Add `--validate` to render 18 views with four variants each in Forward+.
+
+```bash
+dotnet build
+python3 tools/prepare_raiden_eyes.py --godot "$GODOT" --validate
+```
+
+On Linux, append `--display-driver x11` to match the tested setup. Compare `raiden_studio_eyes_45_p433.png` and `raiden_studio_eyes_45_ramp.png` under `screenshots/raiden-migration/r6/`. Run `python3 tools/check_eye_parallax.py --raiden-r6` to recheck the saved captures.
+
+### Isolated Raiden material and sword checks
+
+Keep the inspected ZIP and R2 through R6 installed. The [R7 study](docs/migracao-raiden.md#reproduzir-r7) writes a static GLB with the braid clear of the sleeve and 18 maps under `assets/raiden-shogun/official/r7/`. Both the generated assets and the captures stay local.
+
+```bash
+dotnet build
+python3 tools/prepare_raiden_finish.py --godot "$GODOT" --validate
+```
+
+Omit `--validate` for headless preparation and the studio assembly check. Validation needs a Forward+ window. On Linux, append `--display-driver x11` to match the tested setup. The sweep saves 121 distinct images in `screenshots/raiden-migration/r7/`. Compare `raiden_studio_sword_noglow.png` with `raiden_studio_sword_noemis.png` to isolate direct emission. Use `braid_backlight` and `guard_backlight` with `nohull` and `nocomp` to check each outline pass.
+
+To recheck existing R7 captures, run the following commands. Without the flag the checks still target the original studio captures.
+
+```bash
+python3 tools/check_raiden_studio.py --raiden-r7
+python3 tools/check_cloth_shadow.py --raiden-r7
+python3 tools/check_reflections.py --raiden-r7
+```
+
 ## Raiden outdoors
+
+The historical screenshots and fixed-region tests below use the previous Raiden. Add `--raiden-legacy` after `--` in those Godot commands to reproduce the original framing. Use the [integrated checks](#local-raiden-and-sword) for the local pose.
 
 Build the .NET project, open [raiden_outdoor.tscn](scenes/raiden_outdoor.tscn) and press **F6**. The path, gate, lanterns, trees, flowers and distant islands are generated from a fixed seed in [scripts/outdoor](scripts/outdoor). The editor preview uses the same generator. The character shader, masking pass and outline compositor are shared with the studio. F5 still opens the lineup.
 
@@ -58,7 +232,7 @@ Open [raiden_studio.tscn](scenes/raiden_studio.tscn) and press **F6**. F5 keeps 
 | Control | Effect |
 | --- | --- |
 | 1 / 2 / 3 | [Portrait](screenshots/lookdev/raiden_studio_ramp.png) / [face](screenshots/lookdev/raiden_studio_face_ramp.png) / [full body](screenshots/lookdev/raiden_studio_full_ramp.png) |
-| 4 | [Backlit face](screenshots/lookdev/raiden_studio_back_ramp.png) with the sun at 126° yaw and 18° elevation |
+| 4 | [Backlit face](screenshots/lookdev/raiden_studio_back_ramp.png) with the sun at 94.66° yaw (126° for the old pose) and 18° elevation |
 | 8 / 9 | [Braid](screenshots/lookdev/raiden_studio_braid_ramp.png) / [profile](screenshots/lookdev/raiden_studio_profile_ramp.png) in the starting pose |
 | Arrow keys | Move the light horizontally or vertically |
 | Left mouse drag | Orbit the camera |
@@ -457,6 +631,7 @@ scenes/
   ayaka.tscn              Character + look applicator + spin
   ganyu.tscn              Character + look applicator + spin
 scripts/
+  demo/                   Procedural robots, materials and camera presets
   ApplyCharacterLook.cs   Opt-in look applicator
   CharacterMaskPass.cs    Half-res character coverage for outline compositor
   ToonOutlineCompositorEffect.cs  Post-process outline / edge highlight
@@ -658,13 +833,15 @@ Pixels whose material ID (ramp row) equals `CharacterLook.MetalMaterialId` (4 = 
 
 ### Emission / glow parts
 
-`LookSlot.EmissionSource`: `AlbedoAlpha` reads the diffuse alpha (Genshin stores the glow mask there — Ganyu's body alpha is 255 only on her Vision gem), `MaskTexture` reads R of `EmissionMaskTex`. `EmissionColor` × `EmissionStrength` (HDR, default `2.5`; slots use `3`) multiplies the albedo; a soft gate drops the low-value noise Genshin masks carry. Raiden and Ayaka have no such alpha, so `tools/generate_emission_mask.py` marks their Vision gems by colour inside UV circles (`looks/emission/`). The same generator writes `looks/emission/raiden_weapon.png` for the blade and violet inlays. The material ID map confines metallic reflection to the warm trim. Ganyu's diffuse imports keep `fix_alpha_border = false` so the alpha mask does not rewrite neighbouring RGB.
+`LookSlot.EmissionSource`: `AlbedoAlpha` reads the diffuse alpha (Genshin stores the glow mask there — the legacy Ganyu body atlas carries the Vision mask), `MaskTexture` reads R of `EmissionMaskTex`. `EmissionColor` × `EmissionStrength` (HDR, default `2.5`; slots use `3`) multiplies the albedo; a soft gate drops the low-value noise Genshin masks carry. Raiden and Ayaka have no such alpha, so `tools/generate_emission_mask.py` marks their Vision gems by colour inside UV circles (`looks/emission/`). The same generator writes `looks/emission/raiden_weapon.png` for the blade and violet inlays. The material ID map confines metallic reflection to the warm trim. Ganyu's legacy diffuse imports keep `fix_alpha_border = false` so the alpha mask does not rewrite neighbouring RGB.
+
+The local Ganyu conversion combines the two coverage layers into one opaque RGB atlas. Only the 20 triangles of the Vision slot use `AlbedoAlpha`, where the implicit alpha is one. The body and other accessories have emission disabled. `tools/generate_material_id.py` updates the local Ganyu IDs when prepared. Pass `--ganyu-legacy` to that script to regenerate the FBX IDs instead.
 
 ### Face shadow maps (baked)
 
 `tools/godot/bake_face_map.gd` bakes `looks/face/{raiden,ganyu,ayaka}_face_shadow.png` from each face mesh. Each texel stores the last angle at which the ellipsoid-blended normal faces the light. The basic comparison lights a texel while `map > face_angle`, with `face_angle = 2θ/π` for a light θ from head-forward toward head-right. The left side mirrors UVs around `FaceMirrorAxis`. Raiden's P4.3.1 mode remaps this angle and uses a shared central contour near side light. Debug view 6 shows the remapped threshold. Use view 3 to inspect the resulting shadow.
 
-The bake also estimates the **head frame** from the face UVs (posed heads are turned/tilted) and prints it as a `HeadAxes` basis. Raiden's head is turned ~31°, so `scenes/raiden-shogun.tscn` `HeadAxes` carries that basis. Ganyu/Ayaka heads are straight (root frame is fine).
+The bake also estimates the **head frame** from the face UVs (posed heads are turned/tilted) and prints it as a `HeadAxes` basis. Raiden's head is turned ~31°, so `scenes/raiden-shogun.tscn` `HeadAxes` carries that basis. Ganyu/Ayaka heads are straight (root frame is fine). The FBX commands here and below reproduce the legacy Ganyu maps. The [local workflow](#local-ganyu-model) bakes both maps from the new GLB into its own folder.
 
 ```bash
 $GODOT --path . --headless -s res://tools/godot/bake_face_map.gd -- \
@@ -683,7 +860,7 @@ blend weight, GB is the nearest facial UV folded to the right half. Head-space
 position restores the correct side for the body's overlapping mirrored UVs.
 The top of the neck uses facial lighting and face ramp row 7, then smoothly
 returns to body shading and cast shadows below. The mask is restricted to skin
-ID 0. Ganyu keeps its Body material-ID map and alpha emission; Ayaka keeps
+ID 0. On local Ganyu only the mesh named `服` uses this projection. Ayaka keeps
 Body row 0, separate Iris, and Cloth/metal emission. No source albedo, face map,
 light, grade, or shader ramp contract is changed by these projections.
 
@@ -708,6 +885,8 @@ timeout -s INT 60 "$GODOT" --path . --headless -s res://tools/godot/check_face_n
 python3 tools/check_face_neck_preservation.py
 ```
 
+The Ayaka bake command above reproduces the original neck map. With either local conversion, follow the [independent baseline procedure](docs/migracao-ayaka.md#reproducao) before running the sweeps and pass `--baseline-dir` to the final check.
+
 The seam checker excludes samples beside unrelated geometry where the depth compositor draws ink in final colour. It still checks the entire skin mask for transition gaps. The preservation check compares four historical Ganyu/Ayaka captures pixel for pixel. When the GPU or driver differs, use `--baseline-dir /path/to/pre-change/screenshots/lookdev` with an independent pre-change sweep from the same machine.
 
 `width` and `tolerance` are in the imported model root's units. The three
@@ -719,12 +898,12 @@ and cast shadows return.
 
 The neck bake and runtime center evaluate skin inverse binds and current bone
 poses before measuring geometry. In this checkout Ganyu imports as rigid meshes;
-Ayaka's GLB is skinned with a scaled, rotated armature, so raw surface arrays are
+Ayaka's legacy GLB is skinned with a scaled, rotated armature, so raw surface arrays are
 not world positions. The largest facial surface is selected by vertex count,
-matching the binder (Ganyu's eye mesh has more triangles than the face).
+matching the binder (legacy Ganyu's eye mesh has more triangles than the face).
 The center is the midpoint of its head-right extremes, independent of world AABB.
-Ayaka's **neck** projection uses the posed GLB used in the scene; its existing
-**face-shadow** map remains baked from the UV-compatible FBX as explained above.
+Ayaka retains the neck projection from the posed legacy GLB and the facial
+shadow from its UV-compatible FBX. The static PMX conversion can also drive both bakes.
 
 The numeric image check locates the face/skin boundary over the whole isolated
 character, tests both sides × four light yaws for all three characters, high sun

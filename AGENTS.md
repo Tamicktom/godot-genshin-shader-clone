@@ -13,7 +13,7 @@ Read the relevant entries in [references](docs/references.md) and [decisions](do
 Engine binary for F5 / CLI runs on this machine:
 
 ```
-/home/tamicktom/Downloads/Godot_v4.7-stable_mono_linux_x86_64/Godot_v4.7-stable_mono_linux.x86_64
+/home/tamicktom/Downloads/GameDev/Godot_v4.7-stable_mono_linux_x86_64/Godot_v4.7-stable_mono_linux.x86_64
 ```
 
 - Version: **Godot 4.7 stable mono** (C# / Forward+)
@@ -23,12 +23,30 @@ Engine binary for F5 / CLI runs on this machine:
 Example:
 
 ```bash
-GODOT=/home/tamicktom/Downloads/Godot_v4.7-stable_mono_linux_x86_64/Godot_v4.7-stable_mono_linux.x86_64
+GODOT=/home/tamicktom/Downloads/GameDev/Godot_v4.7-stable_mono_linux_x86_64/Godot_v4.7-stable_mono_linux.x86_64
 $GODOT --path .
 $GODOT --path . --headless --quit-after 60
 ```
 
 Prefer this path when a Godot binary is needed; it is not on `PATH`.
+
+## Standalone demo
+
+Run `dotnet build` and `"$GODOT" --headless --path . --import`. With no character packages, the three scenes use procedural robots. Force them with `-- --demo`. Each slot independently prefers the prepared conversion, then the previous model, then a robot. Exported builds always use robots. See [restoration](assets/README.md) for dependencies. Check a temporary asset-free project with `python3 tools/validate_demo.py --godot "$GODOT"`. Append `--exports` to also inspect both desktop packs from the current working copy. In a full checkout use `timeout -s INT 40 "$GODOT" --headless --path . -s res://tools/godot/check_demo.gd -- --demo`.
+
+When any robot is active, captures below use `screenshots/demo/` as their root, including `screenshots/demo/lookdev/`. Character-specific numerical checks require the real models. The automatic screenshot runs only in a windowed editor build.
+
+## Ayaka model selection
+
+[Local conversion and validation](docs/migracao-ayaka.md) use `python3 tools/prepare_ayaka.py` before `dotnet build` and Godot import. When prepared, F5 and lookdev prefer the ignored static GLB. Append `--ayaka-legacy` after `--` for the previous model. Verify the selected variant with `timeout -s INT 30 "$GODOT" --path . --headless -s res://tools/godot/check_ayaka_model.gd` (add `-- --ayaka-legacy` for the old one). Use opt-in `ayaka_standing` and `ayaka_profile` for full silhouette and head profile.
+
+## Ganyu model selection
+
+Run `dotnet build` then `python3 tools/prepare_ganyu.py --godot "$GODOT"` with Pillow 12.1+ and the inspected ZIP. The command imports, bakes and checks the [local Ganyu model](docs/migracao-ganyu.md). The generated look, IDs, face and neck maps stay beside the GLB. Use `--ganyu-legacy` after `--` for the previous FBX. Check either version with `timeout -s INT 30 "$GODOT" --path . --headless -s res://tools/godot/check_ganyu_model.gd` (append `-- --ganyu-legacy` for the FBX). The opt-in views `ganyu_standing`, `ganyu_profile` and `ganyu_vision` isolate her. Use an independent baseline recorded with the same model selections for the preservation check.
+
+## Raiden model selection
+
+Run `dotnet build` and `python3 tools/prepare_raiden.py --godot "$GODOT"` with the inspected ZIP and Pillow 12.1+. Omitting `--godot` prepares only the R2 previews. F5, studio, garden and lookdev prefer the [R8 assembly](docs/migracao-raiden.md#reproduzir-r8). Append `--raiden-legacy` after `--` to use the previous model and its camera offsets for historical sweeps. For the integrated checks, use `python3 tools/validate_raiden.py --godot "$GODOT" --display-driver x11`. Add `--compare-r1` only in a clean import with the original R1 controls.
 
 ## Auto screenshot on run
 
@@ -91,7 +109,7 @@ python3 tools/check_face_map.py
 python3 tools/check_band_separation.py
 ```
 
-For face/neck changes, render `{raiden,ganyu,ayaka}_face_neck_*` with variants `ramp,noneckblend,neckblend,rampid`, then run `python3 tools/check_face_neck_seam.py` (34 cases; `--characters ganyu ayaka` filters). It checks whole-image boundaries against the disabled baseline, mask gaps, high sun, and Ganyu/Ayaka low views. Raiden's `front_low_*` remain additional visual checks. Run `timeout -s INT 60 "$GODOT" --path . --headless -s res://tools/godot/check_face_neck_plane.gd` for all three symmetry planes and remote-UV projection checks. For preservation, render `raiden_full,ganyu_full,ayaka_full` with `ramp,noneckblend,neckblend,albedo,albedo_noneckblend`, then run `python3 tools/check_face_neck_preservation.py`. See README's “Face / neck continuity” for bake commands, scale/pose contracts and [docs/face-neck-validation.md](docs/face-neck-validation.md) for evidence. Ganyu currently imports rigid; Ayaka needs skin inverse binds/current pose for geometry measurements. Only the static demonstrated pose is validated.
+For face/neck changes, render `{raiden,ganyu,ayaka}_face_neck_*` with variants `ramp,noneckblend,neckblend,rampid`, then run `python3 tools/check_face_neck_seam.py` (34 cases; `--characters ganyu ayaka` filters). It checks whole-image boundaries against the disabled baseline, mask gaps, high sun, and Ganyu/Ayaka low views. Raiden's `front_low_*` remain additional visual checks. Run `timeout -s INT 60 "$GODOT" --path . --headless -s res://tools/godot/check_face_neck_plane.gd` for all three symmetry planes and remote-UV projection checks. For preservation, render `raiden_full,ganyu_full,ayaka_full` with `ramp,noneckblend,neckblend,albedo,albedo_noneckblend`, then run `python3 tools/check_face_neck_preservation.py`. See README's “Face / neck continuity” for bake commands, scale/pose contracts and [docs/face-neck-validation.md](docs/face-neck-validation.md) for evidence. Ganyu and the PMX conversion of Ayaka import rigid. The old Ayaka needs skin inverse binds and current pose for geometry measurements. With the conversion, use an independent same-model sweep for `--baseline-dir` as described in the [report](docs/migracao-ayaka.md#reproducao). Only the static demonstrated pose is validated.
 
 Regenerating shadow-ramp data (then run `$GODOT --path . --headless --import`; keep `.import` at lossless, no mipmaps, `detect_3d/compress_to=0`):
 
@@ -110,7 +128,7 @@ $GODOT --path . --headless -s res://tools/godot/bake_face_map.gd -- model=res://
 $GODOT --path . --headless -s res://tools/godot/bake_face_map.gd -- model=res://assets/ayaka/source/Ayaka.fbx tex=面 out=res://looks/face/ayaka_face_shadow.png blend=0.75
 ```
 
-Ayaka is baked from `Ayaka.fbx` on purpose: the scene uses `Ayaka.glb`, whose armature root is Z-up and flips the estimated head frame (the bake warns). Geometry and UVs match, so the FBX map is valid for the GLB.
+The Ganyu FBX command targets the legacy look. For local Ganyu, rerun the preparation script. The last command reproduces the existing map from the legacy FBX. The legacy GLB has a Z-up armature root that flips the estimated head frame. The local static GLB is Y-up and supports both bakes. Keep experimental outputs separate from the tracked maps.
 
 Face close-up light sweeps are opt-in: `--lookdev "--lookdev-framings=raiden_face_*"` (also `ganyu_face_*`, `ayaka_face_*`); variants `facemap_old` / `noface` compare against the old map / mesh N·L.
 

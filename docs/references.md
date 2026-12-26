@@ -2,6 +2,107 @@
 
 Use este índice para localizar a fonte de uma comparação e entender o que ela permite concluir. O [registro de decisões](decisions.md) explica como aplicamos essas observações no Godot. O [README](../README.md) reúne controles, capturas e comandos de reprodução.
 
+<a id="modelos-oficiais"></a>
+## Modelos para a migração
+
+**Fontes preliminares de 20/12/2026.** O [anúncio de distribuição de modelos 3D da HoYoverse](https://genshin.hoyoverse.com/m/ja/news/detail/104561) orienta o download pelos ícones das personagens. O [perfil do Aplaybox indicado para a coleta](https://www.aplaybox.com/u/680828836) é o ponto de partida. A autoria de cada publicação e a revisão dos modelos ainda precisam de confirmação individual.
+
+A [publicação de Yun Jin no Aplaybox](https://www.aplaybox.com/details/model/HsAbrYZUPEgC) motivou a [verificação por pacote](migracao-modelos-oficiais.md#analise) e a [decisão sobre o recebimento local](decisions.md#migracao-modelos).
+
+**Pacotes fornecidos em 21/12/2026.** Os arquivos `readme【一定要看】.txt` dos [três ZIPs identificados por SHA-256](comparacao-modelos-pmx.md#entradas-e-procedência) e os comentários dos PMX de personagem creditam miHoYo e 观海. O texto admite alguns ajustes e pede que não se faça redistribuição ou uso comercial. Não especifica o fluxo GLB/Godot ou a publicação de mapas derivados. As condições registradas vêm dos arquivos locais. Os links das páginas individuais não acompanharam os pacotes.
+
+O [teste local de geometria e atlas](comparacao-modelos-pmx.md#método-e-limites) embasa a [ordem dos ensaios](decisions.md#comparacao-pmx). Mede os arquivos antes da conversão. Não há comparação com capturas do jogo ou renderização dos PMX nesta etapa.
+
+<a id="demo"></a>
+## Demonstração sem modelos externos · 26/12/2026
+
+**Origem.** A [auditoria de dependências](repo-cleanup-audit/02-assets-modelos-e-looks.md#demo) identificou as referências obrigatórias e a necessidade de testar sem cache. O projeto gera a [geometria](../scripts/demo/DemoRobot.cs) e as [cores e rampas](../scripts/demo/DemoPalette.cs) em tempo de execução. As observações abaixo vêm de ensaios locais com Godot 4.7 .NET `5b4e0cb0f`, Forward+, X11 e Intel Arc B580. Não usamos capturas do jogo para definir esses robôs.
+
+**Seleção e imagem.** O [validador](../tools/validate_demo.py) compila numa pasta temporária sem `.godot/`, `assets/`, `looks/` ou `model-inbox/`, importa e abre a cena principal. O [teste das cenas](../tools/godot/check_demo.gd) conferiu três variantes, sete slots por robô, rampas, emissão, contornos e 12 câmeras em cada uma das duas cenas individuais. Abrimos as três cenas em janela e geramos 29 capturas a 1280 × 720. A imagem `lineup_tight_ramp` coincidiu byte a byte com a da cópia completa usando `--demo` e as três opções antigas juntas. A captura do F5 revelou a sobreposição do painel no primeiro robô e confirmou o ajuste da câmera.
+
+**Instalações parciais.** Em outra cópia, coexistiram a Ayaka ausente, a Raiden anterior e a Ganyu convertida. Manter somente as conversões sem `looks/` revelou que os dois recursos de aparência locais ainda referenciam as rampas compartilhadas. Após a [verificação das dependências](../scripts/LocalCharacterModel.cs), as três cenas recorreram aos robôs e o log identificou as rampas ausentes. Com `looks/` preservado, foi possível [preparar os três ZIPs](../assets/README.md#preparar-as-personagens) e abrir as cenas sem nenhuma pasta `source/`.
+
+**Exportação e regressão.** O teste `--exports` verificou 256 entradas por plataforma com os modelos instalados. Os únicos recursos em `.godot/imported/` foram ícone, matcap e shader do compositor. Também geramos os dois executáveis em uma cópia sem modelos. O volume FAT com `showexec` bloqueou a execução direta do binário Linux. Extraído do `.tar.gz` em um sistema de arquivos com permissões Unix, ele abriu os três robôs sem opções de seleção e encerrou normalmente após 60 quadros. Não executamos a versão Windows. Em importação limpa com todos os modelos, o [ensaio integrado](migracao-raiden.md#reproduzir-r8) preservou os 48 controles da R1 e os 48 da R8. Repetiram-se os cinco diagnósticos `surfaces.is_empty()` do FBX antigo da Ganyu, ausentes na cópia sem personagens. A [decisão](decisions.md#demo) trata do conteúdo da demonstração. A inspeção do pacote não abrange o histórico Git ou a autorização de publicação.
+
+<a id="raiden-r8"></a>
+## R8 · Seleção, regressão e encerramento em 25/12/2026
+
+**Origem dos dados.** A montagem usa o [pacote recebido de Raiden e da espada](comparacao-modelos-pmx.md#raiden), com créditos e procedência descritos no [inventário dos ZIPs](comparacao-modelos-pmx.md#entradas-e-procedência). Os controles vêm do [ensaio local R1](raiden-r1.md#controle) e das verificações de [rosto](#raiden-r5), [íris](#raiden-r6) e [acabamento](#raiden-r7). As imagens são do projeto em Forward+ na Intel Arc B580. Não são capturas do jogo.
+
+**Comparações reproduzíveis.** O [validador](../tools/validate_raiden.py) usa o [carregador das cenas](../scripts/LocalCharacterModel.cs). Em cópias limpas, a seleção antiga explícita e o retorno automático sem conversão reproduziram os 48 controles congelados. A retirada de uma textura da espada em cópia isolada também selecionou o GLB antigo. Outra cópia, sem o GLB e os atlas anteriores, reproduziu as 48 vistas da nova pose. A [comparação com o cache anterior](migracao-raiden.md#reproduzir-r8) distingue a diferença de importação já observada na R5 da diferença de ordem de carga. As duas falhas da [referência antiga](raiden-r1.md#falhas) continuam mensuráveis nas imagens originais. O teste de exportação compara listas de arquivos, sem atestar permissão de publicação.
+
+**Falha ao fechar a cena principal.** Com Godot 4.7 stable mono `5b4e0cb0f`, X11 e `--quit-after 50`, o GDB apontou `SIGSEGV` na thread `.NET Finalizer` durante o descarregamento de bibliotecas na thread principal. O mapa local de métodos do .NET (`DOTNET_PerfMapEnabled=1`) associou a pilha a `Godot.Collections.Array.Finalize`, `Dispose` e `godotsharp_array_destroy`. A cena antiga fechou normalmente. A [decisão da R8](decisions.md#raiden-r8) registra o ajuste e o limite do diagnóstico. Após o ajuste, a cena principal encerrou com código zero após 15, 50, 100 e 600 quadros. Uma cópia sem o modelo antigo passou em mais duas saídas a 100 quadros por cena.
+
+<a id="raiden-r7"></a>
+## R7 · Atlas da espada, contato e silhueta em 25/12/2026
+
+**Material fornecido.** O [ZIP identificado pelo hash e creditado a miHoYo e 观海](comparacao-modelos-pmx.md#entradas-e-procedência) contém os [dois PMX da Raiden](comparacao-modelos-pmx.md#raiden). O [teste local de cobertura UV](../tools/check_raiden_finish.py) lê os índices dos grupos da personagem e da espada e rasteriza as ilhas na resolução de cada máscara. Em `刀.png`, a regra antiga cobriu 175.111 dos 176.965 texels de `AL2` com valor ≥ 100/255. Restringir a seleção aos traços claros reduziu a área a 58.053 texels e preservou o detalhe violeta de `AL3`. O atlas separado `刀AL.png` fornece o alfa de `AL1`. A orientação foi conferida no dourado da guarda e na empunhadura fosca.
+
+**Geometria e imagens locais.** Na [pose da R4](migracao-raiden.md#r4), 86 segmentos das faces de `左袖` atingiram `发`. A contagem inclui arestas compartilhadas. O [teste bidirecional no Godot](../tools/godot/check_raiden_pose.gd) deixou de detectar cruzamentos entre manga e trança após o ajuste. No mesmo levantamento de arestas contra `发`, a contagem permaneceu em 12 no laço `蝴蝶结`, 4 no adorno `饰品2` e 32 em `体` nas duas poses. No [ensaio em Forward+](migracao-raiden.md#reproduzir-r7), `noglow` e `noemis` separam a emissão direta do brilho aplicado à imagem. As variantes `nohull`, `nocomp` e `comp_mask` permitem identificar a origem dos contornos. Essas observações fundamentam a [decisão da R7](decisions.md#raiden-r7). Medem o shader do projeto, a pose estática e as câmeras indicadas. Não estabelecem fidelidade ao jogo nem condições de redistribuição.
+
+<a id="raiden-r6"></a>
+## R6 · Camadas da íris e oclusão em 25/12/2026
+
+No [pacote fornecido, creditado a miHoYo e 观海](comparacao-modelos-pmx.md#entradas-e-procedência), a superfície `目` de `雷电将军.pmx` usa o atlas `发.png`. O [teste no Godot](../tools/godot/check_raiden_eyes.gd) percorre os índices da [malha rígida da R4](migracao-raiden.md#r4). Com `(U, 1 − V) × 1024`, as regiões de `eye_depth` separam 120 triângulos de disco, 40 de pupila e 36 de cada reflexo. A soma dos produtos vetoriais dos triângulos de cada disco, normalizada após a soma, deu normais locais de `(±0,184156, −0,150388, 0,971324)`. O sinal de X acompanha o lado do disco.
+
+A [referência de Butteruni e as matrizes do Godot](#paralaxe-dos-olhos) orientam o movimento relativo. As amplitudes e os limites de visibilidade vêm do [ensaio local em Forward+](migracao-raiden.md#reproduzir-r6). Na vista alta, o reflexo branco à direita da imagem já aparece parcialmente coberto pela pálpebra em `p433`. A [decisão da R6](decisions.md#raiden-r6) registra como preservar essa cobertura. A medição vale para a pose e as câmeras do estudo. Não mede o shader do jogo.
+
+<a id="raiden-r5"></a>
+## R5 · Correspondência facial e continuidade em 24/12/2026
+
+No [PMX local creditado a miHoYo e 观海](comparacao-modelos-pmx.md#entradas-e-procedência), o ponto central mais avançado do nariz em `面` fica perto de (512, 578) em 1024 texels. Com V invertido, chega a (512, 446), dentro da região marcada em `face_relief` no [gerador do projeto](../tools/generate_raiden_details.py). O [medidor da face](../tools/godot/bake_face_map.gd) e o [projetor de pescoço](../tools/godot/bake_face_neck_blend.gd) trabalharam sobre o GLB rígido da R4. A primeira medida usa a superfície facial principal e a segunda usa a borda compartilhada com o atlas corporal.
+
+O [ensaio no Godot](migracao-raiden.md#r5) mediu a resposta angular, o contato da franja, o relevo e a cobertura. Os alvos de 77°, 84°, 100° e 105° vêm da [comparação anterior com o simulador de Butteruni](#butteruni-e-a-sombra-facial), uma reconstrução de outra personagem. A [decisão da R5](decisions.md#raiden-r5) avalia continuidade e preservação no projeto. Essas medidas não estabelecem fidelidade à Raiden no jogo. A [referência histórica da R1](raiden-r1.md#falhas) continua separada das regiões de medição da nova câmera.
+
+<a id="raiden-r4"></a>
+## R4 · Pose, empunhadura e câmera em 24/12/2026
+
+Os PMX `雷电将军.pmx` e `武器.pmx` do [pacote local creditado a miHoYo e 观海](comparacao-modelos-pmx.md#entradas-e-procedência) fornecem os pivôs, pesos BDEF, distâncias no repouso e a camada `AL1`. A [mão aberta da R1](raiden-r1.md#controle) é uma referência visual do projeto. O pacote não define o encaixe escolhido para o Godot. A escala relativa e os ângulos da [R4](decisions.md#raiden-r4) são ajustes locais.
+
+O [medidor facial](../tools/godot/bake_face_map.gd) encontrou a base da cabeça a partir da simetria da superfície principal. No Godot 4.7 .NET, o [teste de encaixe](../tools/godot/check_raiden_pose.gd) compara arestas e triângulos importados no espaço da personagem. Em uma conferência independente, agrupei as faces de `Mesh.get_faces()` transformadas nesse espaço em três malhas, sem soldar vértices. Com trimesh 5.2.6 e python-fcl 0.7.0.11, `CollisionManager.min_distance_single` mediu a separação mínima entre a personagem e cada parte da arma. Converti as unidades locais em milímetros multiplicando por 100. A distância mínima ao cabo foi 0,174 mm junto aos dedos. A camada extra ficou a 55,36 mm da personagem. Esses pacotes foram usados só na contraprova.
+
+As [capturas locais](migracao-raiden.md#reproduzir-r4) em Forward+ na Arc B580 isolam a contribuição violeta da camada e o efeito de retirar a espada. Elas avaliam o enquadramento e a pose estática. Não medem fidelidade ao jogo, física ou emissão final.
+
+<a id="raiden-r3"></a>
+## R3 · UVs, cobertura e materiais em 24/12/2026
+
+O [pacote local da Raiden](comparacao-modelos-pmx.md#entradas-e-procedência), creditado a miHoYo e 观海, contém os atlas `面`, `发`, `肌` e `衣`. O [conversor](../tools/prepare_raiden_materials.py) compara posição e UV dos três vértices por face e rasteriza a pele exclusiva. A amostra de 87.765 texels dessa região é opaca. A cobertura compartilhada inclui valores intermediários de alfa. A [comparação com o GLB anterior](comparacao-modelos-pmx.md#raiden) orienta a separação dos materiais. O GLB anterior é a referência do projeto, sem equivalência comprovada com a renderização do jogo.
+
+No Godot 4.7 .NET, as UVs lidas de `Mesh.ARRAY_TEX_UV` coincidiram com as coordenadas diretas nas [duas conversões](migracao-raiden.md#r3). O [teste permanente](../tools/godot/check_raiden_materials.gd) confere a orientação em sobrancelhas, íris, manga esquerda e unhas. As [20 capturas locais](migracao-raiden.md#reproduzir-r3) documentam cinco câmeras fixas. A [decisão da R3](decisions.md#raiden-r3) limita a conclusão à pose de repouso.
+
+<a id="raiden-r2"></a>
+## R2 · Importação local da Raiden e da espada em 24/12/2026
+
+Os dois PMX e os sete atlas difusos do [pacote recebido](comparacao-modelos-pmx.md#entradas-e-procedência), creditado a miHoYo e 观海, forneceram os dados do [inventário por grupo](migracao-raiden.md#r2). Os intervalos de alfa vêm dos PNGs originais. A inspeção não determina como os efeitos de esfera e as transparências devem aparecer no shader.
+
+No Godot 4.7 .NET `5b4e0cb0f`, o [teste das prévias](../tools/godot/check_raiden_preview.gd) encontrou uma face degenerada de `体` com compressão padrão. Desativar a compressão da malha preservou os 7.004 triângulos do grupo e a orientação das 27.367 faces das duas prévias. A [comparação com a R1](migracao-raiden.md#reproduzir-r2) cobre as cenas antigas. A [decisão da R2](decisions.md#raiden-r2) mantém a seleção das cenas até a integração.
+
+<a id="raiden-r1"></a>
+## R1 · Referência local da Raiden em 24/12/2026
+
+A [série de controle](raiden-r1.md#controle) foi renderizada no Godot 4.7 com o [LookdevSweep](../scripts/LookdevSweep.cs), os [enquadramentos do estúdio](../scripts/RaidenStudio.cs) e o [jardim](../scripts/RaidenOutdoor.cs). O GLB anterior mostra a mão aberta junto ao cabo. Os 48 pares repetidos na mesma sequência coincidiram no mesmo equipamento. São imagens do projeto. A pose do PMX e a fidelidade ao jogo permanecem sem avaliação nesta etapa.
+
+Os testes locais de [cobertura](../tools/check_head_shadow.py) e [cor](../tools/check_color_grade.py) produziram três [falhas de contraste reproduzíveis](raiden-r1.md#falhas) em regiões fixas da bochecha. As medições registram o estado anterior e não identificam a causa. A [decisão da R1](decisions.md#raiden-r1) preserva os limites para as próximas comparações.
+
+<a id="raiden-plano"></a>
+## Raiden e espada no leitor PMX
+
+**Inspeção local de 24/12/2026.** O [pacote recebido e identificado por SHA-256](comparacao-modelos-pmx.md#entradas-e-procedência) credita miHoYo e 观海. Para repetir a leitura, abrir `model-inbox/raiden-shogun/shogun.zip` com `zipfile.ZipFile` e `metadata_encoding="gb18030"`. Ler os 17 primeiros bytes de cada PMX. Os oito bytes de configuração a partir do deslocamento 9 são `00 00 02 01 01 02 01 02` em `雷电将军.pmx` e `00 00 02 01 01 01 01 01` em `武器.pmx`. Os tamanhos dos índices de osso e de corpo rígido ficam nos deslocamentos 14 e 16, contando de zero.
+
+Antes da [R2](#raiden-r2), a função `read_mesh` do [leitor local](../tools/static_pmx.py) exigia a primeira sequência e pulava os pesos de vértice supondo índices de osso de dois bytes. A leitura do cabeçalho não valida a importação, a pose ou o encaixe da arma. A [cena atual](../scenes/raiden-shogun.tscn) distingue a translação do modelo da orientação de `HeadAxes`. Ver a [decisão sobre a sequência dos testes](decisions.md#raiden-plano).
+
+<a id="ganyu-local"></a>
+## Ganyu em pose estática no Godot
+
+**Ensaio local de 21/12/2026.** O [pacote recebido](comparacao-modelos-pmx.md#ganyu) atribui a miHoYo e 观海 o modelo `甘雨.pmx`. A tabela de materiais identifica a Visão e os atlas `tex/肌.png` e `tex/服.png` permitem verificar a cobertura complementar. A [validação no projeto](migracao-ganyu.md#validacao) confronta o GLB gerado com o FBX da cena anterior. O [teste de projeção](../tools/godot/check_face_neck_plane.gd) revelou o compartilhamento de UVs entre pescoço e roupa. O [controle de emissão](../tools/check_ganyu_emission.py) mede a diferença entre duas variantes em vistas isoladas.
+
+Essas observações embasam a [separação dos materiais da Ganyu](decisions.md#ganyu-local). São testes locais de uma pose, sem referência visual do jogo. Não verificam a autoria da publicação individual, os direitos de distribuição ou a aparência em animação.
+
+<a id="ayaka-local"></a>
+## Ayaka em pose estática no Godot
+
+**Ensaio local de 21/12/2026.** A entrada foi `神里绫华.pmx` e os quatro atlas de `tex/` do [pacote recebido](comparacao-modelos-pmx.md#ayaka), com créditos a miHoYo e 观海 no aviso do ZIP. O [relatório](migracao-ayaka.md#evidência-local) registra referências de `d27d95f`, versão do motor, GPU, diferenças nas mangas, controles de câmera e resultados de [materiais](../tools/godot/check_ayaka_model.gd), [simetria](../tools/godot/check_face_neck_plane.gd) e [continuidade](../tools/check_face_neck_seam.py). Os [comandos de reprodução](migracao-ayaka.md#reproducao) usam o próprio projeto, sem capturas do jogo. Sustentam a [decisão de carregar a conversão local](decisions.md#ayaka-local) para essa pose. Não demonstram equivalência em animação nem esclarecem as condições de distribuição.
+
 ## Butteruni e a sombra facial
 
 **Fonte da P4.3.3.** O [artigo de Butteruni sobre a renderização de Genshin Impact](https://butteruni.github.io/2026/09/27/genshin-rendering-analysis/) inclui um simulador WebGL da Sandrone. A [seção sobre o limiar do mapa facial](https://butteruni.github.io/2026/09/27/genshin-rendering-analysis/#光向怎样决定-sdf-的比较阈值) mostra como a direção da luz se relaciona com os valores gravados na textura.
