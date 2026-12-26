@@ -4,6 +4,13 @@ Este registro reúne as escolhas que explicam o comportamento atual e as alterna
 
 O [plano de refatoração](genshin-like-refactor-plan.md#decision-log) preserva o histórico inicial. Algumas decisões daquele plano mudaram. Por exemplo, hoje usamos testes numéricos junto das capturas e a Raiden tem um mapa angular próprio.
 
+<a id="limpeza-l4"></a>
+## 26/12/2026 — Etapa L4 publicada em repositório separado
+
+**Escopo e escolha.** Conforme a autorização do mantenedor e a recomendação do [plano L1–L4](repo-cleanup-audit/04-plano-de-execucao-sugerido.md#l4), publicamos o histórico filtrado em um repositório público separado — [Tamicktom/godot-genshin-shader-clone](https://github.com/Tamicktom/godot-genshin-shader-clone) — enviando apenas `refs/heads/main` (26 commits filtrados com `git-filter-repo` v2.47.0 a partir de `497db68`, incluindo o [relatório da L3](repo-cleanup-audit/06-relatorio-ensaio-l3.md)). Deixamos de lado as branches antigas já contidas em `main` e não alteramos o repositório original `Tamicktom/genshin-like-shader`, nem seus backups protegidos em `~/backups/genshin-like-shader-l1-20261226/`.
+
+**Evidências e limites.** A conferência em clone remoto novo diretamente do GitHub aprovou integridade (`688` objetos, `692 KiB` em `.git`), ausência de caminhos/OIDs proibidos, compilação, importação limpa, `validate_demo.py --exports` e links internos ([medições da L4](references.md#limpeza-l4)). O repositório original segue existindo (com `refs/pull/1/head` inalterada) e permanece público até decisão separada do mantenedor de torná-lo privado ou arquivá-lo. Não misturar commits ou merges do histórico original no novo repositório filtrado.
+
 <a id="limpeza-l3"></a>
 ## 26/12/2026 — Etapa L3 aprovada em clone descartável e dois clones de validação
 

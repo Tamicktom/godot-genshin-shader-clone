@@ -2,7 +2,7 @@
 
 [Índice da auditoria](README.md) · Revisão de 26/12/2026 · Base inicial `main` em `d27d95ff52b3744d80a757fd15216a231d9f51fe` · Consolidação L1 a partir de `eeb6b89a456595ac70a859dfcf219689a35dc96c`
 
-**Parecer técnico.** As etapas **L1** (preservação), **L2** (preparação) e **L3** (ensaio de filtragem em clone descartável e validação nos dois clones) foram concluídas e aprovadas em 26/12/2026 (ver [relatório da L3](06-relatorio-ensaio-l3.md)). O repositório original e os backups permanecem intactos; nenhuma publicação foi feita. **Próxima etapa: decisão do usuário sobre a L4** (destino, visibilidade e branches).
+**Parecer técnico.** As quatro etapas **L1–L4** foram concluídas em 26/12/2026. O histórico filtrado foi publicado em um repositório público separado ([Tamicktom/godot-genshin-shader-clone](https://github.com/Tamicktom/godot-genshin-shader-clone)) e validado em clone remoto novo. O repositório original (`Tamicktom/genshin-like-shader`) e os backups protegidos permanecem intactos; a visibilidade do original fica a critério do mantenedor.
 
 **Objetivo.** Preparar uma distribuição pública com o shader, as três cenas, os robôs procedurais, os conversores e os testes. Manter em armazenamento privado os modelos, os derivados sem autorização confirmada e as referências necessárias para reproduzir os ensaios.
 
@@ -11,7 +11,7 @@
 | [L1 · Preservação](#l1) | Concluída (26/12/2026) | Backup restaurado com sucesso e trabalho consolidado em commits locais revisados |
 | [L2 · Preparação](#l2) | Concluída (26/12/2026) | Pacote privado verificado, dependências corrigidas e lista de arquivos públicos aprovada |
 | [L3 · Ensaio](#l3) | Concluída (26/12/2026) | Histórico filtrado em cópia descartável e dois clones de validação aprovados |
-| [L4 · Publicação](#l4) | A decidir (pronta) | Destino e referências autorizados, publicação conferida em novo clone e recuperação documentada |
+| [L4 · Publicação](#l4) | Concluída (26/12/2026) | Destino e referências autorizados, publicação conferida em novo clone e recuperação documentada |
 
 ## Ponto de partida
 
@@ -197,7 +197,13 @@ A referência `refs/pull/1/head` é controlada pelo GitHub. Ela ainda alcançava
 
 Depois da publicação, comparar as referências anunciadas com o plano aprovado, repetir as verificações em um clone remoto novo e orientar colaboradores a evitar merges do histórico anterior. Se for necessário reverter, suspender novas gravações, preservar mudanças posteriores e planejar a restauração das referências afetadas a partir do backup, com nova conferência dos OIDs e autorização específica.
 
-**Aceite da L4.** Registrar a URL de destino, as referências finais, os resultados do clone remoto, a localização protegida do backup e as limitações de remoção no serviço de hospedagem.
+**Aceite da L4 (concluída em 26/12/2026).** Ver [decisão da L4](../decisions.md#limpeza-l4) e [medições](../references.md#limpeza-l4).
+
+- **URL de destino:** `https://github.com/Tamicktom/godot-genshin-shader-clone` (repositório público novo na conta `Tamicktom`).
+- **Referência publicada e conferida:** apenas `refs/heads/main`, publicada inicialmente em `e88a87b6aef1ba3587a21c534bddcf081451ea0b` (26 commits filtrados a partir de `497db681494574f0d19f465f1e165d350366e72a`, 206 arquivos públicos verificados por SHA-256), seguida apenas pelo commit deste registro final. Nenhuma branch legada (`experimentation-1`, `convert-to-csharp`, `prototype-different-organization`) ou `refs/t3/*` foi publicada.
+- **Clone remoto novo (`https://github.com/Tamicktom/godot-genshin-shader-clone.git`):** `git fsck --full` limpo (`688` objetos), `size-pack: 557,95 KiB`, `.git` com `692 KiB` (`1,7 MiB` total), `0` caminhos/OIDs proibidos no histórico, `dotnet build` (`0` erros/avisos), `godot --headless --import` (`0` linhas `ERROR:`), `validate_demo.py --exports` (`Demo: PASS`; `Linux.zip` e `Windows Desktop.zip` com 256 entradas cada), `735/735` links internos válidos e `git status` limpo.
+- **Backup protegido e recuperação:** mantidos fora do repositório em `~/backups/genshin-like-shader-l1-20261226/` (`mirror-initial.git`, `mirror-consolidated.git`, `private-bundle/` com 506 arquivos e manifesto SHA-256, `worktree-initial/`), além dos artefatos de filtragem (`commit-map.txt`, `exclude-paths.txt`, `publish-ready.git`) em `~/backups/genshin-like-shader-l3-20261226/` e `~/backups/genshin-like-shader-l4-20261226/`.
+- **Limitações no serviço de hospedagem:** o repositório original `https://github.com/Tamicktom/genshin-like-shader` não foi reescrito nem excluído (permanece `PUBLIC` até eventual alteração manual de visibilidade pelo mantenedor) e mantém `refs/pull/1/head` (`4874e9ba711333c68436f6eae831fa1405865c6e`), que não pode ser apagada por push comum; clones, forks ou caches antigos do repositório original também não são afetados pela criação do novo repositório. Evitar merges entre históricos do repositório original e do novo repositório filtrado.
 
 <a id="checkpoints"></a>
 ## Fora da L1–L4 — Manutenção local opcional

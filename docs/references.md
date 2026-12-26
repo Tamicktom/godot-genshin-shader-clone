@@ -2,6 +2,11 @@
 
 Use este índice para localizar a fonte de uma comparação e entender o que ela permite concluir. O [registro de decisões](decisions.md) explica como aplicamos essas observações no Godot. O [README](../README.md) reúne controles, capturas e comandos de reprodução.
 
+<a id="limpeza-l4"></a>
+## Limpeza do histórico · L4 em 26/12/2026
+
+**Publicação e conferência remota.** Antes do envio, `git ls-remote --refs origin` confirmou que `Tamicktom/genshin-like-shader` não sofreu alterações desde a L1. O histórico filtrado (`publish-ready.git`, 26 commits em `main`, `git-filter-repo` v2.47.0) foi enviado com `--atomic` para `https://github.com/Tamicktom/godot-genshin-shader-clone` (`refs/heads/main` = `e88a87b6aef1ba3587a21c534bddcf081451ea0b`), confirmado via `git ls-remote --refs` com exatamente uma referência anunciada. Um clone remoto novo diretamente do GitHub passou em `git fsck --full` (`688` objetos, `size-pack: 557,95 KiB`, `692 KiB` em `.git`, `1,7 MiB` no total), auditoria de histórico (`0` caminhos/OIDs proibidos), `dotnet build` (`0` erros/avisos), `godot --headless --import` (`0` linhas `ERROR:`), `tools/validate_demo.py --godot "$GODOT" --exports` (`Demo: PASS`; `Linux.zip` e `Windows Desktop.zip` com 256 entradas cada), `735/735` links internos válidos e `git status` limpo. Ver [decisão da L4](decisions.md#limpeza-l4) e [aceite da L4](repo-cleanup-audit/04-plano-de-execucao-sugerido.md#l4).
+
 <a id="limpeza-l3"></a>
 ## Limpeza do histórico · L3 em 26/12/2026
 

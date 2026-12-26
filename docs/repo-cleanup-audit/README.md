@@ -6,7 +6,7 @@
 
 **Recomendação para distribuição pública** — preparar uma versão do cenário C que preserve os testes e funcione sem os modelos. Os arquivos em `screenshots/` respondem por 387,63 MiB, cerca de 82% dos 471,42 MiB de blobs de `main`. O maior ganho vem de retirar as capturas de trabalho. O histórico inteiro de `looks/` ocupa apenas 1,01 MiB e contém mapas usados diretamente pelo shader.
 
-**[Plano de limpeza L1–L4](04-plano-de-execucao-sugerido.md).** Etapas [L1 · Preservação](04-plano-de-execucao-sugerido.md#l1), [L2 · Preparação](04-plano-de-execucao-sugerido.md#l2) e [L3 · Ensaio](04-plano-de-execucao-sugerido.md#l3) concluídas em 26/12/2026 (ver [inventário L2](05-inventario-l2-e-estado-esperado.md) e [relatório da L3](06-relatorio-ensaio-l3.md)). Próxima etapa — decisão sobre a [L4 · Publicação](04-plano-de-execucao-sugerido.md#l4).
+**[Plano de limpeza L1–L4](04-plano-de-execucao-sugerido.md).** Etapas [L1 · Preservação](04-plano-de-execucao-sugerido.md#l1), [L2 · Preparação](04-plano-de-execucao-sugerido.md#l2), [L3 · Ensaio](04-plano-de-execucao-sugerido.md#l3) e [L4 · Publicação](04-plano-de-execucao-sugerido.md#l4) concluídas em 26/12/2026. Repositório público filtrado publicado em [Tamicktom/godot-genshin-shader-clone](https://github.com/Tamicktom/godot-genshin-shader-clone) (ver [inventário L2](05-inventario-l2-e-estado-esperado.md) e [relatório da L3](06-relatorio-ensaio-l3.md)).
 
 ## Por onde começar
 
