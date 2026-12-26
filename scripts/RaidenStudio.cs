@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>Interactive light and camera controls for the isolated reference scene.</summary>
-public partial class RaidenStudio : Node3D
+public partial class RaidenStudio : Node3D, ISceneColorGradeProvider
 {
 	// Shared by keyboard shortcuts and the windowed capture sweep.
 	internal virtual LookdevSweep.Framing[] Views { get; } = new LookdevSweep.Framing[]
@@ -114,6 +114,7 @@ public partial class RaidenStudio : Node3D
 	internal ToonOutlineCompositorEffect.Grade ColorGrade => new(
 		GradeEnabled && !DiagnosticView ? GradeStrength : 0f,
 		SunsetWeight, Night, Inside, this is RaidenOutdoor && !Inside);
+	ToonOutlineCompositorEffect.Grade ISceneColorGradeProvider.ColorGrade => ColorGrade;
 
 	public void SetGradeStrength(float value) => GradeStrength = Mathf.Clamp(value, 0f, 1f);
 

@@ -5,6 +5,16 @@ using Godot;
 //* ...
 
 /// <summary>
+/// Optional interface implemented by scenes that drive the compositor's color grade
+/// (for example <c>RaidenStudio</c>). Kept separate so <see cref="CharacterMaskPass"/>
+/// compiles standalone when copied into other Godot projects.
+/// </summary>
+internal interface ISceneColorGradeProvider
+{
+	ToonOutlineCompositorEffect.Grade ColorGrade { get; }
+}
+
+/// <summary>
 /// Half-resolution SubViewport that renders only the character mask layer so the
 /// toon outline compositor can gate depth edges to the character.
 /// </summary>
@@ -194,7 +204,7 @@ public partial class CharacterMaskPass : Node
 				_outline = outline;
 				// The effect resource is shared with the lineup. Keep scene settings
 				// attached to the same camera sample as the coverage texture.
-				var grade = GetParent() is RaidenStudio studio ? studio.ColorGrade : default;
+				var grade = GetParent() is ISceneColorGradeProvider provider ? provider.ColorGrade : default;
 				outline.SetCharacterMaskTexture(maskRid, _maskTexture, source.GetCameraTransform(),
 					source.GetCameraProjection(), grade);
 			}

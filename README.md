@@ -113,12 +113,15 @@ assets/        Restoration guide only (local models ignored by Git)
 docs/          Showcase gallery, lookdev reference, decisions, sources, migration & cleanup audit
 ```
 
-## Documentation
+## Tutorials & documentation
 
-| Document | Contents |
+| Guide | Contents |
 | --- | --- |
-| [docs/lookdev-reference.md](docs/lookdev-reference.md) | Detailed shader internals, knobs, P0–P4.4 lookdev stages, bakes, and CLI sweep commands |
-| [assets/README.md](assets/README.md) | Official model download links, local conversion order, and private archive restoration |
+| [Tutorial 1 — How the Shader Works](docs/tutorials/01-how-the-shader-works.md) | Architecture, cel shading, shadow ramps, material IDs, matcap, face SDF, hull + Sobel outlines, and `debug_view` |
+| [Tutorial 2 — Integrate Into Your Project](docs/tutorials/02-integrate-into-your-project.md) | Minimal file list, `.csproj` embed, `project.godot`, `WorldEnvironment` + compositor setup for another Godot 4.7 .NET project |
+| [Tutorial 3 — Prepare Any 3D Character](docs/tutorials/03-prepare-a-character.md) | Mesh/UV requirements, `LookSlot` order, `HeadAxes`, shadow ramps, material IDs, face/neck bakes, and `.import` settings |
+| [docs/lookdev-reference.md](docs/lookdev-reference.md) | Detailed shader knobs, P0–P4.4 lookdev stages, and CLI sweep commands |
+| [assets/README.md](assets/README.md) | Official Genshin model download links, local conversion order, and private archive restoration |
 | [docs/decisions.md](docs/decisions.md) & [docs/references.md](docs/references.md) | Technical/artistic decisions and primary sources (PT-BR) |
 | [docs/migracao-modelos-oficiais.md](docs/migracao-modelos-oficiais.md) | Official PMX migration workflow and per-character validation reports (PT-BR) |
 | [docs/repo-cleanup-audit/README.md](docs/repo-cleanup-audit/README.md) | Repository cleanup audit and L1–L4 publication record (PT-BR) |
