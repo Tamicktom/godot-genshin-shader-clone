@@ -4,6 +4,15 @@ Este registro reúne as escolhas que explicam o comportamento atual e as alterna
 
 O [plano de refatoração](genshin-like-refactor-plan.md#decision-log) preserva o histórico inicial. Algumas decisões daquele plano mudaram. Por exemplo, hoje usamos testes numéricos junto das capturas e a Raiden tem um mapa angular próprio.
 
+<a id="limpeza-l1"></a>
+## 26/12/2026 — Etapa L1 de preservação e consolidação local
+
+**Escopo e problema.** Antes da L1, toda a migração dos modelos PMX, a [demonstração independente](#demo), os validadores e a auditoria estavam fora de `HEAD` (`d27d95f`), com 45 arquivos modificados e 59 novos. Filtrar ou alterar o histórico sem backup independente testado e sem consolidação local impediria recuperar tanto o estado original quanto o trabalho pronto para a L2.
+
+**Escolha.** Criamos o backup protegido fora do repositório em `~/backups/genshin-like-shader-l1-20261226/` (sistema de arquivos `ext4` com permissão `700`) em vez de gravar na partição `vfat` do projeto, que não preserva permissões Unix e ignora maiúsculas e minúsculas. Guardamos o espelho inicial (`mirror-initial.git`), os reflogs e `.git/config`, os patches e cópias da árvore pendente e um pacote privado com manifesto SHA-256 (`private-bundle/`). Após testar a restauração independente, consolidamos as 44 modificações revisadas e os 59 arquivos novos em três commits temáticos em `main` (`0488e26`, `3219715`, `eeb6b89`), seguidos pelo commit de registro da L1, e gravamos o espelho consolidado (`mirror-consolidated.git`) ao lado do inicial sem sobrescrevê-lo.
+
+**Alteração mantida fora dos commits e limites.** Deixamos `screenshots/scene_loaded.png` (captura automática modificada) fora dos commits para evitar novas saídas binárias geradas no histórico; o arquivo permanece preservado no backup (`worktree-initial/` e `private-bundle/`) com SHA-256 registrado e será tratado na remoção de capturas da L2/L3. As [evidências da L1](references.md#limpeza-l1) e o [plano](repo-cleanup-audit/04-plano-de-execucao-sugerido.md#l1) documentam o procedimento. Nenhuma exclusão, reescrita de histórico, mudança de visibilidade ou `git push` foi executada nesta etapa.
+
 <a id="demo"></a>
 ## 26/12/2026 — Demonstração independente nas três cenas
 

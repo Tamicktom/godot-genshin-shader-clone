@@ -6,7 +6,7 @@
 
 **Recomendação para distribuição pública** — preparar uma versão do cenário C que preserve os testes e funcione sem os modelos. Os arquivos em `screenshots/` respondem por 387,63 MiB, cerca de 82% dos 471,42 MiB de blobs de `main`. O maior ganho vem de retirar as capturas de trabalho. O histórico inteiro de `looks/` ocupa apenas 1,01 MiB e contém mapas usados diretamente pelo shader.
 
-**[Plano de limpeza L1–L4](04-plano-de-execucao-sugerido.md).** Próxima etapa proposta — [L1 · Preservação](04-plano-de-execucao-sugerido.md#l1). A preparação da árvore pública, o ensaio isolado e a publicação têm critérios de aceite próprios.
+**[Plano de limpeza L1–L4](04-plano-de-execucao-sugerido.md).** Etapa [L1 · Preservação](04-plano-de-execucao-sugerido.md#l1) concluída em 26/12/2026 com backup restaurável e consolidação em commits locais. Próxima etapa proposta — [L2 · Preparação](04-plano-de-execucao-sugerido.md#l2). A preparação da árvore pública, o ensaio isolado e a publicação têm critérios de aceite próprios.
 
 ## Por onde começar
 

@@ -1,15 +1,15 @@
 # 04 — Plano de limpeza do histórico Git · L1 a L4
 
-[Índice da auditoria](README.md) · Revisão de 26/12/2026 · Base local `main` em `d27d95ff52b3744d80a757fd15216a231d9f51fe`
+[Índice da auditoria](README.md) · Revisão de 26/12/2026 · Base inicial `main` em `d27d95ff52b3744d80a757fd15216a231d9f51fe` · Consolidação L1 a partir de `eeb6b89a456595ac70a859dfcf219689a35dc96c`
 
-**Parecer técnico.** Podemos iniciar a L1. A demonstração já funciona sem modelos de terceiros. Ainda falta preservar o trabalho local e testar a árvore que será publicada. Nenhuma etapa de limpeza foi executada. Este plano atualiza o roteiro de 20/12 e não autoriza exclusões, reescrita do original, mudança de visibilidade ou publicação.
+**Parecer técnico.** A L1 foi executada em 26/12/2026: o backup inicial independente foi validado por restauração, o manifesto privado SHA-256 conferiu e o trabalho pendente foi consolidado em commits locais revisados. Podemos avançar para a L2. Nenhuma exclusão, reescrita do histórico, mudança de visibilidade ou publicação foi executada.
 
 **Objetivo.** Preparar uma distribuição pública com o shader, as três cenas, os robôs procedurais, os conversores e os testes. Manter em armazenamento privado os modelos, os derivados sem autorização confirmada e as referências necessárias para reproduzir os ensaios.
 
 | Etapa | Situação | Resultado necessário para avançar |
 | --- | --- | --- |
-| [L1 · Preservação](#l1) | Próxima etapa | Backup restaurado com sucesso e trabalho consolidado em commits locais revisados |
-| [L2 · Preparação](#l2) | Pendente | Pacote privado verificado, dependências corrigidas e lista de arquivos públicos aprovada |
+| [L1 · Preservação](#l1) | Concluída (26/12/2026) | Backup restaurado com sucesso e trabalho consolidado em commits locais revisados |
+| [L2 · Preparação](#l2) | Próxima etapa | Pacote privado verificado, dependências corrigidas e lista de arquivos públicos aprovada |
 | [L3 · Ensaio](#l3) | Pendente | Histórico filtrado em cópia descartável e dois clones de validação aprovados |
 | [L4 · Publicação](#l4) | A decidir | Destino e referências autorizados, publicação conferida em novo clone e recuperação documentada |
 
@@ -54,15 +54,23 @@ git rev-list --branches --remotes --not main --count
 git count-objects -vH
 ```
 
-- [ ] Guardar a lista completa de referências e identificadores (OIDs) locais e remotos fora do projeto. Registrar separadamente os destinos de `main`, `convert-to-csharp`, `prototype-different-organization` e `experimentation-1`. Reavaliar qualquer mudança desde o [levantamento](01-historico-git-e-blobs.md), inclusive tags e branches novas.
-- [ ] Com as gravações suspensas, preparar um backup independente fora do repositório, em armazenamento protegido. Para um espelho Git local, usar `git clone --mirror --no-local`, conferir todas as referências, inclusive `refs/t3/`, e validar o espelho com `git fsck --full`. Guardar separadamente os reflogs e a configuração local se forem necessários à recuperação. Um espelho Git sozinho não preserva esses dados nem as alterações pendentes.
-- [ ] Copiar também as alterações do índice e da árvore, os arquivos não rastreados e os recursos locais necessários. Na revisão, isso inclui `screenshots/scene_loaded.png` modificado e os cinco documentos desta auditoria ainda fora de `main`. Guardar os modelos com seus `.import`, os originais de regressão, os logs e as montagens selecionadas.
-- [ ] Testar uma restauração independente. Conferir os OIDs, o conteúdo dos arquivos e o acesso às texturas antigas. Não usar o backup como cópia de trabalho ou como fonte de um envio em espelho.
-- [ ] Criar um manifesto privado com caminhos, tamanhos e SHA-256 dos arquivos externos. Conferir os [ZIPs inspecionados](../comparacao-modelos-pmx.md#entradas-e-procedência), os 16 PNGs históricos, as quatro imagens da P3.5, os 48 controles de cada etapa R1 e R8 e o atlas antigo do cabelo recuperado da revisão histórica.
-- [ ] Depois de testar a recuperação, consolidar em commits locais as mudanças revisadas de migração, demonstração, testes e documentação. Selecionar os caminhos explicitamente. Preservar a captura automática modificada no backup e evitar incluir saídas geradas, ZIPs e conversões nos novos commits.
-- [ ] Conferir a diferença de cada commit, executar `git diff --check`, registrar o novo OID de partida e atualizar a cópia de recuperação sem sobrescrever o estado inicial. Confirmar que um clone desse OID contém os scripts, os arquivos `.uid`, as regras de exclusão e os guias.
+- [x] Guardar a lista completa de referências e identificadores (OIDs) locais e remotos fora do projeto. Registrar separadamente os destinos de `main`, `convert-to-csharp`, `prototype-different-organization` e `experimentation-1`. Reavaliar qualquer mudança desde o [levantamento](01-historico-git-e-blobs.md), inclusive tags e branches novas.
+- [x] Com as gravações suspensas, preparar um backup independente fora do repositório, em armazenamento protegido. Para um espelho Git local, usar `git clone --mirror --no-local`, conferir todas as referências, inclusive `refs/t3/`, e validar o espelho com `git fsck --full`. Guardar separadamente os reflogs e a configuração local se forem necessários à recuperação. Um espelho Git sozinho não preserva esses dados nem as alterações pendentes.
+- [x] Copiar também as alterações do índice e da árvore, os arquivos não rastreados e os recursos locais necessários. Na revisão, isso inclui `screenshots/scene_loaded.png` modificado e os cinco documentos desta auditoria ainda fora de `main`. Guardar os modelos com seus `.import`, os originais de regressão, os logs e as montagens selecionadas.
+- [x] Testar uma restauração independente. Conferir os OIDs, o conteúdo dos arquivos e o acesso às texturas antigas. Não usar o backup como cópia de trabalho ou como fonte de um envio em espelho.
+- [x] Criar um manifesto privado com caminhos, tamanhos e SHA-256 dos arquivos externos. Conferir os [ZIPs inspecionados](../comparacao-modelos-pmx.md#entradas-e-procedência), os 16 PNGs históricos, as quatro imagens da P3.5, os 48 controles de cada etapa R1 e R8 e o atlas antigo do cabelo recuperado da revisão histórica.
+- [x] Depois de testar a recuperação, consolidar em commits locais as mudanças revisadas de migração, demonstração, testes e documentação. Selecionar os caminhos explicitamente. Preservar a captura automática modificada no backup e evitar incluir saídas geradas, ZIPs e conversões nos novos commits.
+- [x] Conferir a diferença de cada commit, executar `git diff --check`, registrar o novo OID de partida e atualizar a cópia de recuperação sem sobrescrever o estado inicial. Confirmar que um clone desse OID contém os scripts, os arquivos `.uid`, as regras de exclusão e os guias.
 
 **Aceite da L1.** É possível recuperar tanto o estado original quanto a revisão consolidada. O manifesto confere e cada alteração que permanecer fora dos commits tem destino registrado.
+
+**Registro da execução da L1 (26/12/2026).** Ver [decisão](../decisions.md#limpeza-l1) e [medições](../references.md#limpeza-l1).
+
+- **Backup protegido fora do repositório:** `~/backups/genshin-like-shader-l1-20261226/` (partição `ext4`, permissão `700`), com `mirror-initial.git` (3.414 objetos, 102 referências incluindo 93 `refs/t3/*`, `git fsck --full` sem erros), `git-metadata/` (reflogs, `.git/config`, `exclude`), `worktree-initial/` (patches binários e cópia dos 45 modificados e 59 novos) e `private-bundle/` (506 arquivos, 197.537.040 bytes, `private-manifest.tsv` / `private-manifest.sha256` validados com `sha256sum -c`).
+- **Estado inicial confirmado:** zero tags, zero stashes, zero commits fora de `main` nas branches/remotes e `origin` inalterado (`main` `d27d95ff52b3744d80a757fd15216a231d9f51fe`, `convert-to-csharp` local `bcb06903c7de3af20997833486bb383b38a0eea1` / remoto `b614cb4714e522978f04a17acec66bf249d57c01`, `prototype-different-organization` `b614cb4714e522978f04a17acec66bf249d57c01`, `experimentation-1` e `refs/pull/1/head` `4874e9ba711333c68436f6eae831fa1405865c6e`).
+- **Consolidação em `main`:** `0488e2646f093603edef79c71af94a3adcf0baa7` (shader, cenas, carregador, demonstração, `.gitignore`, `export_presets.cfg`, `model-inbox/`), `3219715e1c12d032f0ad48e7ba42c8d56bb0a3a7` (conversores, bakes e testes em `tools/`) e `eeb6b89a456595ac70a859dfcf219689a35dc96c` (guias de migração, auditoria e documentação), seguidos pelo commit deste registro.
+- **Fora dos commits:** apenas `screenshots/scene_loaded.png` (381.914 bytes, SHA-256 `c28e3af62ace3139bb215ad46b0710945641c01f7b3f78c0d81126806ae1e733`), preservado em `worktree-initial/` e `private-bundle/` para não adicionar captura automática gerada ao histórico; o destino final segue a remoção de capturas da L2/L3.
+- **Cópia de recuperação pós-L1:** o espelho consolidado (`mirror-consolidated.git`) e os OIDs finais ficam salvos ao lado de `mirror-initial.git` em `~/backups/genshin-like-shader-l1-20261226/`, sem sobrescrever o estado inicial.
 
 **Parar se** faltar algum estado a preservar, se o backup não puder ser restaurado ou se outra pessoa ou processo tiver alterado as referências em avaliação.
 

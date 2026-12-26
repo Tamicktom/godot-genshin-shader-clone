@@ -2,6 +2,15 @@
 
 Use este índice para localizar a fonte de uma comparação e entender o que ela permite concluir. O [registro de decisões](decisions.md) explica como aplicamos essas observações no Godot. O [README](../README.md) reúne controles, capturas e comandos de reprodução.
 
+<a id="limpeza-l1"></a>
+## Limpeza do histórico · L1 em 26/12/2026
+
+**Levantamento e espelho inicial.** Em 26/12/2026, a verificação local e remota confirmou zero tags, zero stashes, zero commits fora de `main` nas branches e `origin` idêntico ao [levantamento da auditoria](repo-cleanup-audit/01-historico-git-e-blobs.md) (`main` em `d27d95ff52b3744d80a757fd15216a231d9f51fe`, `convert-to-csharp` local `bcb06903c7de3af20997833486bb383b38a0eea1` / remoto `b614cb4714e522978f04a17acec66bf249d57c01`, `prototype-different-organization` `b614cb4714e522978f04a17acec66bf249d57c01`, `experimentation-1` e `refs/pull/1/head` `4874e9ba711333c68436f6eae831fa1405865c6e`). O espelho `mirror-initial.git` criado com `git clone --mirror --no-local` em `~/backups/genshin-like-shader-l1-20261226/` reproduziu as 102 referências locais (incluindo 93 `refs/t3/*`) e passou em `git fsck --full` sobre os 3.414 objetos.
+
+**Manifesto privado e restauração independente.** O pacote `private-bundle/` reuniu 506 arquivos (197.537.040 bytes), todos validados por `sha256sum -c`: os três ZIPs de `model-inbox/` com hashes idênticos aos da [inspeção de procedência](comparacao-modelos-pmx.md#entradas-e-procedência), `assets/` e `looks/` com `.import`, as quatro imagens da P3.5, os 16 PNGs de `before_ganyu_ayaka/`, os 15 logs de `neck_validation/`, sete montagens `_compare_*.png`, os 48 controles de R1 e 48 de R8 (com logs e baselines), a captura `screenshots/scene_loaded.png` (381.914 B, SHA-256 `c28e3af62ace3139bb215ad46b0710945641c01f7b3f78c0d81126806ae1e733`) e o atlas `3f82fd5:assets/raiden-shogun/textures/gltf_embedded_1.png` (490.835 B, SHA-256 `27489d22a111a583fb55ce496beb44d3f15f2d81697c7e60455805b6392df016`, mais `.import`). Um clone temporário independente a partir de `mirror-initial.git` conferiu os OIDs das quatro branches, extraiu o atlas de `3f82fd5` byte a byte e reaplicou `unstaged.patch` mais os arquivos não rastreados com igualdade byte a byte nos 45 modificados e 59 novos.
+
+**Consolidação e limites.** As verificações são testes locais de integridade e recuperação que fundamentam a [decisão da L1](decisions.md#limpeza-l1) e o [plano L1–L4](repo-cleanup-audit/04-plano-de-execucao-sugerido.md#l1). Os três commits consolidados (`0488e26`, `3219715`, `eeb6b89`) e o commit de registro da L1 passam em `git diff --check`; o OID consolidado final e a conferência em clone limpo ficam registrados em `~/backups/genshin-like-shader-l1-20261226/refs/`. Esta etapa não valida filtragem de histórico, redução de tamanho nem publicação remota.
+
 <a id="modelos-oficiais"></a>
 ## Modelos para a migração
 
