@@ -4,21 +4,35 @@ An opt-in, data-driven **Genshin Impact–inspired character cel shader** for **
 
 The project runs **out of the box** with three procedural explorer robots across all three scenes — no third-party assets required.
 
-![Coastal garden daylight showcase](docs/showcase/garden-day.webp)
+![Raiden Shogun shader showcase in coastal garden](docs/showcase/raiden-bust-day.webp)
 
 ## Showcase
 
-| Sunset (`raiden_outdoor.tscn`) | Midnight & lantern light |
-| --- | --- |
-| ![Sunset coastal garden](docs/showcase/garden-sunset.webp) | ![Midnight lantern lighting](docs/showcase/garden-night.webp) |
+### With optional Genshin Impact model (Raiden Shogun)
 
-| Tea room interior | Studio close-up |
+| Studio facial shading & hair highlights | Sunset (`raiden_outdoor.tscn`) |
 | --- | --- |
-| ![Tea room interior lighting](docs/showcase/tea-room.webp) | ![Studio close-up](docs/showcase/studio-closeup.webp) |
+| ![Raiden Shogun studio face close-up](docs/showcase/raiden-face-studio.webp) | ![Raiden Shogun sunset coastal garden](docs/showcase/raiden-garden-sunset.webp) |
 
-| Three-character lineup (`main.tscn`) |
+| Midnight & lantern light |
 | --- |
-| ![Three procedural robots in lineup](docs/showcase/lineup.webp) |
+| ![Raiden Shogun midnight lantern lighting](docs/showcase/raiden-garden-night.webp) |
+
+*Character model © HoYoverse (miHoYo) / MMD adaptation by 观海 — not redistributed in this repository; see [Optional Genshin Impact character models](#optional-genshin-impact-character-models) below to download and prepare locally.*
+
+### Built-in standalone demo (procedural robots, no external assets)
+
+| Daylight (`raiden_outdoor.tscn`) | Sunset |
+| --- | --- |
+| ![Coastal garden daylight showcase](docs/showcase/garden-day.webp) | ![Sunset coastal garden](docs/showcase/garden-sunset.webp) |
+
+| Midnight & lantern light | Tea room interior |
+| --- | --- |
+| ![Midnight lantern lighting](docs/showcase/garden-night.webp) | ![Tea room interior lighting](docs/showcase/tea-room.webp) |
+
+| Studio close-up | Three-character lineup (`main.tscn`) |
+| --- | --- |
+| ![Studio close-up](docs/showcase/studio-closeup.webp) | ![Three procedural robots in lineup](docs/showcase/lineup.webp) |
 
 ## Features
 
