@@ -77,7 +77,7 @@ Embora `looks/` seja muito leve (`~1 MiB` no total), é importante separar o que
 | `looks/raiden_hair_highlight.png` | 1 PNG + 1 `.import` | 49,5 KiB | [Gerador do cabelo](../../tools/generate_raiden_hair_highlight.py) | Sim | Caminho antigo ausente. A [orientação de entrada](#orientacao) precisa ser preservada. |
 | `looks/raiden_face_shadow.png` (raiz) | 1 PNG + 1 `.import` | 103,8 KiB | Sem gerador equivalente confirmado | A verificar | Legado A/B de `facemap_old`. O carregamento ocorre antes da seleção das variantes. |
 
-**Manter `looks/` integralmente** se as permissões forem compatíveis. [O recurso da Raiden](../../looks/raiden_shogun.tres) referencia os mapas diretamente. Para os mapas de dados, preservar as configurações de importação sem perdas e sem mipmaps descritas nas [instruções do projeto](../../AGENTS.md#lookdev-sweeps). A existência de um gerador não comprova que um novo bake reproduza o PNG atual. O gerador histórico `tools/generate_raiden_face_shadow.py` em `3f82fd5` descreve a própria saída como um teste que não substitui o mapa legado da raiz.
+**Manter `looks/` integralmente** se as permissões forem compatíveis (ou preservá-lo integralmente no pacote privado na distribuição sem modelos). O recurso da Raiden (`looks/raiden_shogun.tres`) referencia os mapas diretamente. Para os mapas de dados, preservar as configurações de importação sem perdas e sem mipmaps descritas nas [instruções do projeto](../../AGENTS.md#lookdev-sweeps). A existência de um gerador não comprova que um novo bake reproduza o PNG atual. O gerador histórico `tools/generate_raiden_face_shadow.py` em `3f82fd5` descreve a própria saída como um teste que não substitui o mapa legado da raiz.
 
 <a id="orientacao"></a>
 ### 2.1 Evidência local sobre o brilho do cabelo

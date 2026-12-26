@@ -32,9 +32,9 @@ Prefer this path when a Godot binary is needed; it is not on `PATH`.
 
 ## Standalone demo
 
-Run `dotnet build` and `"$GODOT" --headless --path . --import`. With no character packages, the three scenes use procedural robots. Force them with `-- --demo`. Each slot independently prefers the prepared conversion, then the previous model, then a robot. Exported builds always use robots. See [restoration](assets/README.md) for dependencies. Check a temporary asset-free project with `python3 tools/validate_demo.py --godot "$GODOT"`. Append `--exports` to also inspect both desktop packs from the current working copy. In a full checkout use `timeout -s INT 40 "$GODOT" --headless --path . -s res://tools/godot/check_demo.gd -- --demo`.
+Run `dotnet build` and `"$GODOT" --headless --path . --import`. With no character packages (neither `assets/` nor `looks/`), the three scenes use procedural robots. Force them with `-- --demo`. Each slot independently prefers the prepared conversion, then the previous model, then a robot. Exported builds always use robots. See [restoration](assets/README.md) for the private archive layout, what can be regenerated from code/ZIPs and the Ayaka → Ganyu → Raiden installation order. Check a temporary asset-free project with `python3 tools/validate_demo.py --godot "$GODOT"`. Append `--exports` to also inspect both desktop packs from the current working copy. In a full checkout use `timeout -s INT 40 "$GODOT" --headless --path . -s res://tools/godot/check_demo.gd -- --demo`.
 
-When any robot is active, captures below use `screenshots/demo/` as their root, including `screenshots/demo/lookdev/`. Character-specific numerical checks require the real models. The automatic screenshot runs only in a windowed editor build.
+When any robot is active, captures below use `screenshots/demo/` as their root, including `screenshots/demo/lookdev/`. Character-specific numerical checks require restoring the private `looks/` and model packages first. The automatic screenshot runs only in a windowed editor build.
 
 ## Ayaka model selection
 
@@ -109,15 +109,16 @@ python3 tools/check_face_map.py
 python3 tools/check_band_separation.py
 ```
 
-For face/neck changes, render `{raiden,ganyu,ayaka}_face_neck_*` with variants `ramp,noneckblend,neckblend,rampid`, then run `python3 tools/check_face_neck_seam.py` (34 cases; `--characters ganyu ayaka` filters). It checks whole-image boundaries against the disabled baseline, mask gaps, high sun, and Ganyu/Ayaka low views. Raiden's `front_low_*` remain additional visual checks. Run `timeout -s INT 60 "$GODOT" --path . --headless -s res://tools/godot/check_face_neck_plane.gd` for all three symmetry planes and remote-UV projection checks. For preservation, render `raiden_full,ganyu_full,ayaka_full` with `ramp,noneckblend,neckblend,albedo,albedo_noneckblend`, then run `python3 tools/check_face_neck_preservation.py`. See README's “Face / neck continuity” for bake commands, scale/pose contracts and [docs/face-neck-validation.md](docs/face-neck-validation.md) for evidence. Ganyu and the PMX conversion of Ayaka import rigid. The old Ayaka needs skin inverse binds and current pose for geometry measurements. With the conversion, use an independent same-model sweep for `--baseline-dir` as described in the [report](docs/migracao-ayaka.md#reproducao). Only the static demonstrated pose is validated.
+For face/neck changes, render `{raiden,ganyu,ayaka}_face_neck_*` with variants `ramp,noneckblend,neckblend,rampid`, then run `python3 tools/check_face_neck_seam.py` (34 cases; `--characters ganyu ayaka` filters). It checks whole-image boundaries against the disabled baseline, mask gaps, high sun, and Ganyu/Ayaka low views. Raiden's `front_low_*` remain additional visual checks. Run `timeout -s INT 60 "$GODOT" --path . --headless -s res://tools/godot/check_face_neck_plane.gd` for all three symmetry planes and remote-UV projection checks. For preservation, render `raiden_full,ganyu_full,ayaka_full` with `ramp,noneckblend,neckblend,albedo,albedo_noneckblend`, then run `python3 tools/check_face_neck_preservation.py` (pass `--baseline-dir /path/to/before_ganyu_ayaka` when using the private archive). See README's “Face / neck continuity” for bake commands, scale/pose contracts and [docs/face-neck-validation.md](docs/face-neck-validation.md) for evidence. Ganyu and the PMX conversion of Ayaka import rigid. The old Ayaka needs skin inverse binds and current pose for geometry measurements. With the conversion, use an independent same-model sweep for `--baseline-dir` as described in the [report](docs/migracao-ayaka.md#reproducao). Only the static demonstrated pose is validated.
 
-Regenerating shadow-ramp data (then run `$GODOT --path . --headless --import`; keep `.import` at lossless, no mipmaps, `detect_3d/compress_to=0`):
+Regenerating shadow-ramp and legacy mask data (requires restored `looks/` and `assets/*/source/` where noted; then run `$GODOT --path . --headless --import`; keep `.import` at lossless, no mipmaps, `detect_3d/compress_to=0`):
 
 ```bash
-python3 tools/generate_shadow_ramps.py          # looks/ramps/*_ramp.png
+python3 tools/generate_shadow_ramps.py          # looks/ramps/*_ramp.png (procedural, no assets needed)
 python3 tools/generate_material_id.py --preview # looks/material_id/*.png (+ /tmp previews)
 python3 tools/generate_emission_mask.py --preview # looks/emission/*.png (Vision gems)
-python3 tools/generate_metal_matcap.py          # materials/textures/metal_matcap.png
+python3 tools/generate_raiden_hair_highlight.py # looks/raiden_hair_highlight.png (flips source/raiden_shogun 2_1.png vertically in main())
+python3 tools/generate_metal_matcap.py          # materials/textures/metal_matcap.png (procedural, public)
 ```
 
 Face shadow maps are baked from the mesh (prints mirror axis + HeadAxes basis; same import settings):

@@ -16,7 +16,7 @@ timeout -s INT 60 "$GODOT" --headless --path . -s res://tools/godot/check_face_n
 
 O preparo importa o GLB, gera os IDs, recalcula sombra facial e projeção do pescoço, instala a [configuração de materiais](../tools/ganyu_pmx.tres.in) e executa a [verificação da personagem](../tools/godot/check_ganyu_model.gd). As saídas ficam em `assets/ganyu/official/`. Para atualizar o modelo depois de editar a configuração ou o conversor, repita o preparo. Em F5, confira a linha `Ganyu: res://assets/ganyu/official/Ganyu.glb`.
 
-Sem a conversão, o [carregador](../scripts/LocalCharacterModel.cs) seleciona o FBX e a [aparência anterior](../looks/ganyu.tres). Para forçar essa seleção com a conversão instalada, use os comandos abaixo. A opção é independente de `--ayaka-legacy` e da variante de iluminação `legacy`.
+Sem a conversão, o [carregador](../scripts/LocalCharacterModel.cs) seleciona o FBX e a aparência anterior (`looks/ganyu.tres`). Para forçar essa seleção com a conversão instalada, use os comandos abaixo. A opção é independente de `--ayaka-legacy` e da variante de iluminação `legacy`.
 
 ```bash
 timeout -s INT 30 "$GODOT" --headless --path . -s res://tools/godot/check_ganyu_model.gd -- --ganyu-legacy

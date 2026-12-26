@@ -53,7 +53,7 @@ Não encontrei indicação expressa sobre exportar para GLB, publicar mapas deri
 
 **Remapear.** Na comparação conjunta de posição e UV, 25.071 de 25.675 triângulos coincidem após normalização dos eixos e da escala. Os 604 restantes estão em `新規` (582) e `服` (22). A pele e a superfície principal do rosto coincidem por completo nesse teste local. A raiz do GLB inclui escala 0,01 e rotação de aproximadamente 90° em X. Os dados comparados são anteriores à aplicação da pose. Manter a distinção entre FBX facial e GLB do pescoço até validar um substituto para ambos.
 
-**Atenção às camadas.** Os 2.015 triângulos de `髮spa+` e os 272 de `前髮spa+` repetem posição e UV dos grupos de cabelo. O PMX usa `sph.png` nas duas camadas. No GLB atual, `髮spa+` usa o atlas de cabelo. Testar essas camadas isoladamente antes de aplicar o toon e o contorno. Preservar a precedência de `目` sobre os padrões mais amplos de rosto e cabelo em [ayaka.tres](../looks/ayaka.tres).
+**Atenção às camadas.** Os 2.015 triângulos de `髮spa+` e os 272 de `前髮spa+` repetem posição e UV dos grupos de cabelo. O PMX usa `sph.png` nas duas camadas. No GLB atual, `髮spa+` usa o atlas de cabelo. Testar essas camadas isoladamente antes de aplicar o toon e o contorno. Preservar a precedência de `目` sobre os padrões mais amplos de rosto e cabelo em `looks/ayaka.tres`.
 
 **Ensaio proposto na etapa 1.** Conferir `albedo`, `dbg_slot`, `rampid` e `emis_locate`, depois a cintura, os ombros e a emenda do pescoço. Comparar o mapa facial atual com um bake novo. Regenerar a projeção do pescoço se pose, escala ou correspondência de superfície mudarem. Não há motivo demonstrado para alterar o shader compartilhado nesta etapa.
 
@@ -64,7 +64,7 @@ Não encontrei indicação expressa sobre exportar para GLB, publicar mapas deri
 
 **Remapear a cobertura.** O FBX atual usa três atlas de 1024 × 1024. O PMX traz `面.png` e `发.png` RGB, `服.png` e `肌.png` RGBA a 2048 × 2048, além de `表情.png` RGBA a 4096 × 4096 para `脸红`. Os 1.086 triângulos de `肌` têm cópias com as mesmas posições e UVs em `服`. Nos dois mapas, nenhum pixel tem alfa acima de 128 simultaneamente. Isso indica que a separação depende da cobertura das camadas.
 
-**Bloqueio de uma troca direta.** [ganyu.tres](../looks/ganyu.tres) usa `AlbedoAlpha` no corpo, com intensidade 3. O [aplicador](../scripts/ApplyCharacterLook.cs) desliga o recorte por alfa e o [shader](../shaders/genshin_toon.gdshader) usa o alfa para emissão quando `emission_source == 1`. Comparei a amostra no centro UV de cada triângulo, com limiar de 128 em 255.
+**Bloqueio de uma troca direta.** `looks/ganyu.tres` usa `AlbedoAlpha` no corpo, com intensidade 3. O [aplicador](../scripts/ApplyCharacterLook.cs) desliga o recorte por alfa e o [shader](../shaders/genshin_toon.gdshader) usa o alfa para emissão quando `emission_source == 1`. Comparei a amostra no centro UV de cada triângulo, com limiar de 128 em 255.
 
 | Entrada | Centros acima do limiar | Leitura |
 | --- | ---: | --- |
@@ -103,7 +103,7 @@ O PMX da personagem referencia as versões sem o sufixo `1`. Não escolher autom
 
 **Reutilizar a separação UV como hipótese de trabalho.** A função opera em coordenadas normalizadas multiplicadas por 1024. Dobrar as constantes para 2048 alteraria os recortes. Medir as UVs efetivamente entregues pelo importador. Se o albedo já estiver correto, aplicar a transformação necessária apenas às leituras que dependem da convenção antiga, sem inverter o albedo por engano. O [teste anterior do brilho do cabelo](repo-cleanup-audit/02-assets-modelos-e-looks.md#orientacao) tratava outro par de arquivos.
 
-**Recalibrar a paralaxe.** O PMX liga os olhos aos ossos `左目` e `右目`. O GLB é rígido e a [P4.4](decisions.md#p44) usa eixos ajustados à pose anterior. O [slot Iris](../looks/raiden_shogun.tres) ainda exige `SourceMaterialName = "material_4"`. Verificar nome de material, planos, escala e separação dos olhos antes de reativar a paralaxe. Repetir os closes frontais e a ±45° e o [teste de paralaxe](../tools/check_eye_parallax.py).
+**Recalibrar a paralaxe.** O PMX liga os olhos aos ossos `左目` e `右目`. O GLB é rígido e a [P4.4](decisions.md#p44) usa eixos ajustados à pose anterior. O slot Iris em `looks/raiden_shogun.tres` ainda exige `SourceMaterialName = "material_4"`. Verificar nome de material, planos, escala e separação dos olhos antes de reativar a paralaxe. Repetir os closes frontais e a ±45° e o [teste de paralaxe](../tools/check_eye_parallax.py).
 
 **Regenerar os mapas de contato.** O cabelo `发` recebe pesos de 40 ossos. O [bake do cabelo](../tools/godot/bake_raiden_hair.gd) rejeita cabelo com skin e procura `material_7`. O [bake da roupa](../tools/godot/bake_raiden_outfit.gd) exige superfícies rígidas únicas com nomes específicos. Preparar, se permitido, uma cópia estática na pose escolhida para os bakes ou adaptar as ferramentas para avaliar a pose. Remapear os IDs, confirmar o limiar facial, a franja, as dobras e a projeção do pescoço antes de reutilizar os detalhes pintados.
 

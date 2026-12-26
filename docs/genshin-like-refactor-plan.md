@@ -1,6 +1,6 @@
 # Genshin-like refactor plan
 
-Staged plan to move the current Godot look closer to the Genshin character style described in [`genshin-impact-character-shader-breakdown.md`](genshin-impact-character-shader-breakdown.md). Gap analysis lives in [`shader-comparison-with-genshin-breakdown.md`](shader-comparison-with-genshin-breakdown.md).
+Staged plan to move the current Godot look closer to the Genshin character style summarized in [`genshin-impact-character-shader-breakdown.md`](genshin-impact-character-shader-breakdown.md). Gap analysis lives in [`shader-comparison-with-genshin-breakdown.md`](shader-comparison-with-genshin-breakdown.md).
 
 This is not a 1:1 recreation. Each phase should leave `scenes/main.tscn` runnable (F5) with Raiden still readable. Prefer feature flags that default **off**, then turn them on per preset.
 

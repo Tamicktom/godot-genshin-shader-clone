@@ -4,6 +4,18 @@ Este registro reúne as escolhas que explicam o comportamento atual e as alterna
 
 O [plano de refatoração](genshin-like-refactor-plan.md#decision-log) preserva o histórico inicial. Algumas decisões daquele plano mudaram. Por exemplo, hoje usamos testes numéricos junto das capturas e a Raiden tem um mapa angular próprio.
 
+<a id="limpeza-l2"></a>
+## 26/12/2026 — Etapa L2 de preparação da árvore pública e restauração privada
+
+**Escopo e problema.** Antes de filtrar o histórico na L3, era preciso corrigir o gerador histórico de brilho do cabelo, migrar todas as referências documentais a capturas e mídia de terceiros, fixar quais arquivos ficam na árvore pública versus no pacote privado e validar em cópia separada tanto o projeto público sem modelos quanto a restauração privada completa.
+
+**Escolhas.**
+- **Todo `looks/` no pacote privado (`/looks/` no `.gitignore`).** Manter `looks/*.tres` na árvore pública sem seus PNGs quebraria referências `ext_resource` no importador do Godot, e `export_presets.cfg` / `validate_demo.py` já excluem toda a pasta `looks/`. Manter os 73 arquivos de `looks/` no pacote privado reduz o histórico público estimado de 471,78 MiB para 1,27 MiB (478 blobs) mantendo a importação pública com zero erros. Alternativa descartada: manter `looks/ramps/` no Git (economizaria apenas um passo trivial, pois `generate_shadow_ramps.py` já os regenera sem modelos).
+- **Gerador histórico de cabelo (`tools/generate_raiden_hair_highlight.py`).** Alteramos apenas `main()` para ler `assets/raiden-shogun/source/raiden_shogun 2_1.png` com `FLIP_TOP_BOTTOM`, preservando `build(src)` intacto para [prepare_raiden_finish.py](../tools/prepare_raiden_finish.py). A comparação RGB deu zero diferenças contra a máscara de referência (versus 128.007 sem inversão).
+- **Documentação pública autossuficiente.** Substituímos o espelho de Adrian Mendez em [genshin-impact-character-shader-breakdown.md](genshin-impact-character-shader-breakdown.md) por um resumo técnico próprio com crédito e links originais (sem `docs/images/`), migramos as 128 ocorrências de `screenshots/` no [README](../README.md), as 8 + 4 PNGs na [P3.5](analise-p35/README.md), as 5 referências na [validação do pescoço](face-neck-validation.md), o link ao GLB em [referências](references.md#paralaxe-dos-olhos) e os demais links diretos a `looks/`.
+
+**Evidências e limites.** O [inventário da L2](repo-cleanup-audit/05-inventario-l2-e-estado-esperado.md) e as [medições locais](references.md#limpeza-l2) registram os testes na cópia separada (público + restauração Ayaka → Ganyu → Raiden com `git status` limpo). Os arquivos privados ainda permanecem no histórico local até o ensaio de filtragem na L3.
+
 <a id="limpeza-l1"></a>
 ## 26/12/2026 — Etapa L1 de preservação e consolidação local
 
@@ -151,7 +163,7 @@ Os valores medidos descrevem o nosso close. A profundidade é uma escolha artís
 
 **Problema.** Na P4.3.2, com luz a 67°, a sombra já avançava até perto do nariz. Entre 80° e 100°, o contorno ficava praticamente imóvel. A bochecha inferior e a região sob o olho escureciam juntas. A [referência de Butteruni](references.md#butteruni-e-a-sombra-facial) mostrou que essas regiões podem mudar em momentos diferentes.
 
-**Escolha.** Cada ponto recebe um ângulo de transição no [gerador da Raiden](../tools/generate_raiden_details.py), na função `angular_threshold()`. O canal alfa disponível em [raiden_face_light.png](../looks/details/raiden_face_light.png) armazena o limiar convertido para cosseno. Isso mantém os canais RGB anteriores e evita outra textura. Os canais vermelho e alfa do simulador foram uma referência para entender o cálculo. O mapa local foi desenhado para as UVs da Raiden.
+**Escolha.** Cada ponto recebe um ângulo de transição no [gerador da Raiden](../tools/generate_raiden_details.py), na função `angular_threshold()`. O canal alfa disponível em `looks/details/raiden_face_light.png` armazena o limiar convertido para cosseno. Isso mantém os canais RGB anteriores e evita outra textura. Os canais vermelho e alfa do simulador foram uma referência para entender o cálculo. O mapa local foi desenhado para as UVs da Raiden.
 
 O [shader](../shaders/genshin_toon.gdshader) espelha a leitura conforme o lado da luz e calcula `clamp((1 − dot_f) / 2, 0.03, 0.97)` a partir da direção horizontal da cabeça. Aplica uma curva logística de inclinação 100 à diferença entre mapa e limiar. A mesma diferença orienta a rampa. A projeção no pescoço usa a mesma leitura. A elevação continua agindo sob o nariz e no queixo.
 

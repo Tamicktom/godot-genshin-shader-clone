@@ -6,24 +6,24 @@ Esta análise usa a versão local de 16/12/2026, incluindo as alterações ainda
 
 ## O que comparar no jogo
 
-As referências são capturas de jogadores publicadas no HoYoLAB. Pose, câmera, equipamento, horário e pós-processamento variam. Elas servem para comparar desenho, hierarquia de contraste e legibilidade. Não permitem inferir as fórmulas da HoYoverse ou medir uma porcentagem de fidelidade. A [reconstrução em Unity](../genshin-impact-character-shader-breakdown.md) serve como contexto técnico.
+As referências são capturas de jogadores publicadas no HoYoLAB. Pose, câmera, equipamento, horário e pós-processamento variam. Elas servem para comparar desenho, hierarquia de contraste e legibilidade. Não permitem inferir as fórmulas da HoYoverse ou medir uma porcentagem de fidelidade. O [resumo da reconstrução em Unity](../genshin-impact-character-shader-breakdown.md) serve como contexto técnico.
 
-| Referência do jogo | Vista correspondente no Godot | O que observar |
+> As capturas locais de lookdev e os quatro PNGs desta análise (`sob-cobertura.png`, `rosto-sob-cobertura.png`, `sol-12.png` e `sol-72.png`) foram movidos para o pacote privado na L2 para manter a árvore pública livre de ativos derivados; restaure o pacote privado ou regenere as vistas com [LookdevSweep](../../scripts/LookdevSweep.cs) conforme o [guia de restauração](../../assets/README.md).
+
+| Referência do jogo | Vista correspondente no Godot (`LookdevSweep`) | O que observar |
 | --- | --- | --- |
-| [BunnyWifALaptop, missão da Raiden, primeira imagem](https://www.hoyolab.com/article/4407952) · [abrir imagem](https://upload-os-bbs.hoyolab.com/upload/2022/04/24/140218917/8cf0d9bd7d62cc0cb8663439e28b3212_7095012807614680989.png) | [Busto](../../screenshots/lookdev/raiden_outdoor_bust_ramp.png) e [faixa](../../screenshots/lookdev/raiden_studio_obi_ramp.png) | Desenho do nariz, reflexo na franja, argolas e emblema. Os olhos estão fechados na referência. |
-| [Lacole, quinta foto](https://www.hoyolab.com/article/908319) · [abrir imagem](https://upload-os-bbs.hoyolab.com/upload/2021/09/16/119209137/14cf2b5db72baed8ec056c6da653fe54_638939429406166472.jpg) | [Contraluz](../../screenshots/lookdev/raiden_studio_back_ramp.png) | Na sombra, olhos e nariz continuam legíveis. O efeito Electro interfere na cor e no brilho da borda. |
-| [Elli, primeiras duas fotos](https://www.hoyolab.com/article/17873751) · [abrir primeira imagem](https://upload-os-bbs.hoyolab.com/upload/2023/04/21/216034256/47f561f1c290e409740e8c3464bd4e37_4594757253045473343.jpg) | [Corpo inteiro](../../screenshots/lookdev/raiden_outdoor_ramp.png) | Silhueta, contraste das mangas e separação entre as áreas escuras e o céu. |
-| [ErzaScarleto, Inazuma à noite](https://www.hoyolab.com/article/23760230) | [Entardecer](../../screenshots/lookdev/raiden_outdoor_sunset.png) | A noite é um cenário de teste que falta. O entardecer atual ainda tem luz direta forte. |
+| [BunnyWifALaptop, missão da Raiden, primeira imagem](https://www.hoyolab.com/article/4407952) · [abrir imagem](https://upload-os-bbs.hoyolab.com/upload/2022/04/24/140218917/8cf0d9bd7d62cc0cb8663439e28b3212_7095012807614680989.png) | Busto (`raiden_outdoor_bust`, `ramp`) e faixa (`raiden_studio_obi`, `ramp`) | Desenho do nariz, reflexo na franja, argolas e emblema. Os olhos estão fechados na referência. |
+| [Lacole, quinta foto](https://www.hoyolab.com/article/908319) · [abrir imagem](https://upload-os-bbs.hoyolab.com/upload/2021/09/16/119209137/14cf2b5db72baed8ec056c6da653fe54_638939429406166472.jpg) | Contraluz (`raiden_studio_back`, `ramp`) | Na sombra, olhos e nariz continuam legíveis. O efeito Electro interfere na cor e no brilho da borda. |
+| [Elli, primeiras duas fotos](https://www.hoyolab.com/article/17873751) · [abrir primeira imagem](https://upload-os-bbs.hoyolab.com/upload/2023/04/21/216034256/47f561f1c290e409740e8c3464bd4e37_4594757253045473343.jpg) | Corpo inteiro (`raiden_outdoor`, `ramp`) | Silhueta, contraste das mangas e separação entre as áreas escuras e o céu. |
+| [ErzaScarleto, Inazuma à noite](https://www.hoyolab.com/article/23760230) | Entardecer (`raiden_outdoor`, `sunset`) | A noite é um cenário de teste que falta. O entardecer atual ainda tem luz direta forte. |
 
 ## Dois testes que explicam a diferença
 
 ### 1. Uma cobertura sobre a personagem
 
-| Luz direta | Mesma câmera e luz, sob cobertura |
-| --- | --- |
-| ![Estúdio sem cobertura](../../screenshots/lookdev/raiden_studio_ramp.png) | ![Estúdio com cobertura](sob-cobertura.png) |
+Comparativo preservado no pacote privado: estúdio sem cobertura (`raiden_studio`, `ramp`) versus estúdio sob cobertura (`docs/analise-p35/sob-cobertura.png`).
 
-Em uma cópia do [estúdio](../../scenes/raiden_studio.tscn), acrescentei apenas um `BoxMesh` de 14 × 0,1 × 14 em (0, 2,45, 0), com `cast_shadow = 3` (somente sombra). Mantive a luz em −53° de azimute e 24° de elevação. Comparei também os closes [original](../../screenshots/lookdev/raiden_studio_face_ramp.png) e [com cobertura](rosto-sob-cobertura.png).
+Em uma cópia do [estúdio](../../scenes/raiden_studio.tscn), acrescentei apenas um `BoxMesh` de 14 × 0,1 × 14 em (0, 2,45, 0), com `cast_shadow = 3` (somente sombra). Mantive a luz em −53° de azimute e 24° de elevação. Comparei também os closes original (`raiden_studio_face`, `ramp`) e com cobertura (`docs/analise-p35/rosto-sob-cobertura.png`).
 
 | Recorte do close em 1280 × 720, limites finais exclusivos | RGB médio ao sol | RGB médio sob cobertura | Pixels alterados¹ |
 | --- | --- | --- | --- |
@@ -40,15 +40,13 @@ Em uma cópia do [estúdio](../../scenes/raiden_studio.tscn), acrescentei apenas
 
 ### 2. Sol baixo e sol alto
 
-| Elevação de 12° | Elevação de 72° |
-| --- | --- |
-| ![Sol baixo](sol-12.png) | ![Sol alto](sol-72.png) |
+Comparativo preservado no pacote privado: elevação de 12° (`docs/analise-p35/sol-12.png`) versus elevação de 72° (`docs/analise-p35/sol-72.png`).
 
 Mantive a câmera `raiden_studio_face` e o azimute de −53°. O recorte da bochecha e do nariz continuou idêntico. Na pele abaixo da gola, 73,5% dos pixels mudaram acima da mesma tolerância. A sombra da franja também se desloca, especialmente junto à sobrancelha.
 
 O [cálculo angular](../../shaders/genshin_toon.gdshader#L464) normaliza a luz em XZ. Isso preserva a forma da sombra ao variar a altura do sol. Já a [projeção da franja](../../shaders/genshin_toon.gdshader#L494) usa a altura no referencial da cabeça e o corpo responde à normal tridimensional. Essa simplificação pode ser desejável em anime. O problema aparece quando a diferença de luminosidade entre pele do rosto e corpo chama mais atenção que a expressão.
 
-**Segundo ajuste.** Manter o mapa horizontal como base e testar uma correção vertical de baixa intensidade nas pálpebras, sob o nariz e sob o queixo. Verificar também a mancha clara triangular abaixo do olho no [close lateral](../../screenshots/lookdev/raiden_studio_face_ramp.png), desenhada pelo [gerador do mapa](../../tools/generate_raiden_details.py#L71). Validar com luz frontal, lateral e traseira, preservando a [continuidade do pescoço](../face-neck-validation.md).
+**Segundo ajuste.** Manter o mapa horizontal como base e testar uma correção vertical de baixa intensidade nas pálpebras, sob o nariz e sob o queixo. Verificar também a mancha clara triangular abaixo do olho no close lateral (`raiden_studio_face`, `ramp`), desenhada pelo [gerador do mapa](../../tools/generate_raiden_details.py#L71). Validar com luz frontal, lateral e traseira, preservando a [continuidade do pescoço](../face-neck-validation.md).
 
 ## Onde ajustar a direção de arte
 
@@ -64,7 +62,7 @@ O [cálculo angular](../../shaders/genshin_toon.gdshader#L464) normaliza a luz e
 
 - **Iluminação do ambiente.** O [preenchimento atual](../../shaders/genshin_toon.gdshader#L219) mistura céu e chão. As [lanternas do jardim](../../scripts/outdoor/CliffGarden.cs#L123) são geometria luminosa. Falta validar uma luz próxima, a transição exterior/interior e a noite. No shader, `ATTENUATION` alimenta o corte de sombra, e a contribuição de cada luz é somada. Antes de adicionar luzes locais, testar a queda com distância para evitar que cada fonte ilumine a personagem toda como outro sol.
 - **Controle artístico por região.** Os [IDs de material](../../tools/generate_material_id.py#L49) partem de regras de cor, com ajustes específicos. As [rampas](../../tools/generate_shadow_ramps.py#L33) escolhem a cor da sombra. Falta um controle direto por texel para deslocar a fronteira luz/sombra da roupa. Testar primeiro na manga e na faixa, independentemente da máscara de brilho e da oclusão.
-- **Consistência entre personagens.** [Raiden](../../looks/raiden_shogun.tres) tem mapas de detalhe, franja, cabelo, contato da roupa, acabamento e contorno sensível à luz. [Ayaka](../../looks/ayaka.tres) e [Ganyu](../../looks/ganyu.tres) usam a base comum, com configurações diferentes. Ayaka separa a íris, Ganyu agrupa olhos e rosto. Na [cena principal](../../scenes/main.tscn#L143), só a Raiden recebe o preenchimento de céu e solo. Levar primeiro a iluminação comum e o estilo de linha às outras duas, depois criar máscaras próprias para cada UV.
+- **Consistência entre personagens.** A Raiden (`looks/raiden_shogun.tres`) tem mapas de detalhe, franja, cabelo, contato da roupa, acabamento e contorno sensível à luz. Ayaka (`looks/ayaka.tres`) e Ganyu (`looks/ganyu.tres`) usam a base comum, com configurações diferentes. Ayaka separa a íris, Ganyu agrupa olhos e rosto. Na [cena principal](../../scenes/main.tscn#L143), só a Raiden recebe o preenchimento de céu e solo. Levar primeiro a iluminação comum e o estilo de linha às outras duas, depois criar máscaras próprias para cada UV.
 - **Movimento.** A pose da Raiden é fixa. Girar o modelo testa a relação entre câmera, luz e superfície. A franja e a oclusão dos acessórios e da roupa dependem da pose usada na geração dos mapas. Falta verificar mechas e roupa se movendo em relação ao corpo.
 
 ## Critério para a próxima versão

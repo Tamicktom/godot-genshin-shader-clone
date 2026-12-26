@@ -43,4 +43,20 @@ Para reproduzir os controles da [base histórica](../docs/repo-cleanup-audit/02-
 | `ganyu/source/` | `ganyu.fbx` e `Avatar_Girl_Bow_Ganyu_Tex_{Face,Hair,Body}_Diffuse.png` | `--ganyu-legacy` |
 | `raiden-shogun/source/` | `raiden_shogun 2.glb` e `raiden_shogun 2_0.png` até `2_5.png`. Conserve `2_2` e `2_3` mesmo quando idênticos. | `--raiden-legacy` |
 
-Depois de `dotnet build` e da importação, execute `tools/godot/check_{ayaka,ganyu,raiden}_model.gd` individualmente, com a opção correspondente. Para a reversão visual completa, siga o [controle da R8](../docs/migracao-raiden.md#reproduzir-r8). A [auditoria](../docs/repo-cleanup-audit/README.md) separa a preparação da demonstração da remoção dos arquivos e da decisão de publicação.
+Depois de `dotnet build` e da importação, execute `tools/godot/check_{ayaka,ganyu,raiden}_model.gd` individualmente, com a opção correspondente. Para a reversão visual completa, siga o [controle da R8](../docs/migracao-raiden.md#reproduzir-r8).
+
+## O que pode ser regenerado vs. o que exige o pacote privado
+
+Na árvore pública (sem modelos nem `looks/`), todos os recursos privados restaurados ficam ignorados pelo `.gitignore`. A tabela abaixo resume a origem de cada grupo ao restaurar o ambiente completo (ver [inventário da L2](../docs/repo-cleanup-audit/05-inventario-l2-e-estado-esperado.md)):
+
+| Grupo | Origem | Observação |
+| --- | --- | --- |
+| `materials/textures/metal_matcap.png` | Público e regenerável | `python3 tools/generate_metal_matcap.py` (sem modelos) |
+| `looks/ramps/{ayaka,ganyu,raiden_shogun}_ramp.png` | Regenerável por código (ou pacote privado) | `python3 tools/generate_shadow_ramps.py` (sem modelos; requer `.import` lossless sem mipmaps) |
+| `assets/{ayaka,ganyu,raiden-shogun}/official/` | Regenerável a partir dos 3 ZIPs + `looks/` | Ordem: Ayaka → Ganyu → Raiden com `prepare_{ayaka,ganyu,raiden}.py` |
+| `looks/ayaka.tres` e mapas de controle da Ayaka (`face/`, `material_id/`, `emission/`) | Pacote privado (com `.import`) | Necessários ao lado dos ZIPs para a conversão da Ayaka na pose estática |
+| `looks/{ganyu,raiden_shogun}.tres`, `looks/raiden_face_shadow.png` (`facemap_old`), `looks/details/` e `looks/raiden_hair_highlight.png` | Pacote privado (com `.import`) | `generate_raiden_hair_highlight.py` regenera a máscara de cabelo a partir de `assets/raiden-shogun/source/raiden_shogun 2_1.png` com 0 diferenças RGB; `raiden_face_shadow.png` legado não tem gerador equivalente |
+| `assets/*/source/` | Pacote privado (com `.import`) | Necessário apenas para os modos `--*-legacy` e o controle histórico da R1 |
+| `screenshots/lookdev/before_ganyu_ayaka/` (16 PNGs), `neck_validation/` (15 logs), `_compare_*.png`, `docs/analise-p35/*.png` (4 PNGs) e controles R1/R8 (48 + 48 PNGs) | Pacote privado (manifesto SHA-256) | Usados em `check_face_neck_preservation.py --baseline-dir`, controles negativos e `validate_raiden.py --compare-r1` |
+
+A [auditoria](../docs/repo-cleanup-audit/README.md) separa a preparação da demonstração da remoção dos arquivos e da decisão de publicação.

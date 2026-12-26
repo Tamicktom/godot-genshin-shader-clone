@@ -6,7 +6,7 @@
 
 **Recomendação para distribuição pública** — preparar uma versão do cenário C que preserve os testes e funcione sem os modelos. Os arquivos em `screenshots/` respondem por 387,63 MiB, cerca de 82% dos 471,42 MiB de blobs de `main`. O maior ganho vem de retirar as capturas de trabalho. O histórico inteiro de `looks/` ocupa apenas 1,01 MiB e contém mapas usados diretamente pelo shader.
 
-**[Plano de limpeza L1–L4](04-plano-de-execucao-sugerido.md).** Etapa [L1 · Preservação](04-plano-de-execucao-sugerido.md#l1) concluída em 26/12/2026 com backup restaurável e consolidação em commits locais. Próxima etapa proposta — [L2 · Preparação](04-plano-de-execucao-sugerido.md#l2). A preparação da árvore pública, o ensaio isolado e a publicação têm critérios de aceite próprios.
+**[Plano de limpeza L1–L4](04-plano-de-execucao-sugerido.md).** Etapas [L1 · Preservação](04-plano-de-execucao-sugerido.md#l1) e [L2 · Preparação](04-plano-de-execucao-sugerido.md#l2) concluídas em 26/12/2026 (ver [inventário e estado esperado](05-inventario-l2-e-estado-esperado.md)). Próxima etapa proposta — [L3 · Ensaio](04-plano-de-execucao-sugerido.md#l3). A filtragem em clone descartável e a publicação têm critérios de aceite próprios.
 
 ## Por onde começar
 
@@ -14,6 +14,7 @@
 2. [Modelos, mapas e geradores](02-assets-modelos-e-looks.md) identifica dependências das cenas e documenta a orientação correta da textura do cabelo.
 3. [Capturas, testes e documentação](03-screenshots-e-docs.md) mostra quais evidências guardar e quais links migrar.
 4. [Plano L1–L4](04-plano-de-execucao-sugerido.md) reúne o estado verificado, as tarefas, os critérios de aceite e a recuperação.
+5. [Inventário público e estado esperado (L2)](05-inventario-l2-e-estado-esperado.md) fixa a lista pública aprovada, o recálculo de blobs (`1,27 MiB`), as cinco exceções do filtro da L3 e os resultados do ensaio de restauração.
 
 ## Duas opções que preservam os testes
 

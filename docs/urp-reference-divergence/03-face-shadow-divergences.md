@@ -40,7 +40,7 @@ value = texture(face_shadow_tex, sample_uv).r
 
 Classification: **resolved data understanding (was reported as R/G defect)**
 
-The active file is [`looks/raiden_face_shadow.png`](../../looks/raiden_face_shadow.png). Channel inspection found:
+The active file is `looks/raiden_face_shadow.png` (preserved in the private package). Channel inspection found:
 
 | Measurement | Result |
 | --- | ---: |

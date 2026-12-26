@@ -1,6 +1,6 @@
 # Shader comparison: this project vs Genshin Unity breakdown
 
-This note compares the Godot shaders in this repo (`shaders/genshin_toon.gdshader`, `shaders/genshin_outline.gdshader`) with Adrian Mendez’s Unity URP recreation of the Genshin Impact character look ([ArtStation](https://www.artstation.com/artwork/wJZ4Gg), local copy in [`genshin-impact-character-shader-breakdown.md`](genshin-impact-character-shader-breakdown.md)).
+This note compares the Godot shaders in this repo (`shaders/genshin_toon.gdshader`, `shaders/genshin_outline.gdshader`) with Adrian Mendez’s Unity URP recreation of the Genshin Impact character look ([ArtStation](https://www.artstation.com/artwork/wJZ4Gg), technical notes in [`genshin-impact-character-shader-breakdown.md`](genshin-impact-character-shader-breakdown.md)).
 
 The Unity write-up is a reconstruction, not Hoyoverse source. It is still the closest public breakdown of the *look* this project is aiming at.
 
@@ -241,7 +241,7 @@ Staged implementation plan: [`genshin-like-refactor-plan.md`](genshin-like-refac
 
 ## Suggested reading order in this repo
 
-- Unity source: [`genshin-impact-character-shader-breakdown.md`](genshin-impact-character-shader-breakdown.md)
+- Unity reference notes: [`genshin-impact-character-shader-breakdown.md`](genshin-impact-character-shader-breakdown.md) (original: [ArtStation](https://www.artstation.com/artwork/wJZ4Gg))
 - Toon pass: `shaders/genshin_toon.gdshader`
 - Hull pass: `shaders/genshin_outline.gdshader`
 - Compositor outline: `scripts/ToonOutlineCompositorEffect.cs`, `shaders/toon_outline.glsl`

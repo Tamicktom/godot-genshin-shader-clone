@@ -81,7 +81,7 @@ O [teste no Godot](../tools/godot/check_raiden_preview.gd) carrega os dois GLBs 
 
 ### Correspondência dos materiais
 
-A [configuração local](../tools/raiden_pmx.tres.in) seleciona cada superfície pelo nome. A numeração preserva os [slots anteriores](../looks/raiden_shogun.tres) da personagem. O índice 1 identifica pele neste estudo sem arma. A [R4](#r4) conserva esse índice e acrescenta a espada no slot 9.
+A [configuração local](../tools/raiden_pmx.tres.in) seleciona cada superfície pelo nome. A numeração preserva os slots anteriores (`looks/raiden_shogun.tres`) da personagem. O índice 1 identifica pele neste estudo sem arma. A [R4](#r4) conserva esse índice e acrescenta a espada no slot 9.
 
 | Slot | Superfícies | Atlas | Fonte da linha da rampa |
 | --- | --- | --- | --- |

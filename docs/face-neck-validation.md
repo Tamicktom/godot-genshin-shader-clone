@@ -47,20 +47,13 @@ Arquivos principais: `looks/{ganyu,ayaka}.tres`,
 
 ## Evidências visuais
 
-As colunas dos comparativos são ANTES (`noneckblend`) / DEPOIS (`ramp`). As
-linhas mostram os dois lados com sol traseiro, câmera baixa e sol alto:
+As montagens comparativas e os originais históricos foram preservados no pacote privado (`private-bundle/screenshots/lookdev/`, com manifesto SHA-256) para manter a árvore pública livre de capturas de personagens. Nas montagens, as colunas são ANTES (`noneckblend`) / DEPOIS (`ramp`) e as linhas mostram os dois lados com sol traseiro, câmera baixa e sol alto:
 
-- [Ganyu, antes/depois](../screenshots/lookdev/_compare_neck_ganyu.png)
-- [Ayaka, antes/depois](../screenshots/lookdev/_compare_neck_ayaka.png)
-- [Raiden, controle de regressão](../screenshots/lookdev/_compare_neck_raiden.png)
+- Ganyu, antes/depois: `screenshots/lookdev/_compare_neck_ganyu.png` (pacote privado)
+- Ayaka, antes/depois: `screenshots/lookdev/_compare_neck_ayaka.png` (pacote privado)
+- Raiden, controle de regressão: `screenshots/lookdev/_compare_neck_raiden.png` (pacote privado)
 
-Os originais **anteriores à implementação** estão em
-[`screenshots/lookdev/before_ganyu_ayaka/`](../screenshots/lookdev/before_ganyu_ayaka/),
-com r/l_m120 e suas quatro variantes. O teste de preservação confirma que os
-quatro `noneckblend` atuais coincidem pixel a pixel com esses originais.
-As demais capturas usam o padrão
-`screenshots/lookdev/{personagem}_face_neck_{vista}_{variante}.png`.
-`neckblend` mostra o peso e `rampid` permite localizar a borda sem ROI manual.
+Os 16 originais **anteriores à implementação** ficam em `screenshots/lookdev/before_ganyu_ayaka/` (no pacote privado), com `r/l_m120` e suas quatro variantes. O teste de preservação confirma que os quatro `noneckblend` atuais coincidem pixel a pixel com esses originais. As demais capturas usam o padrão `screenshots/lookdev/{personagem}_face_neck_{vista}_{variante}.png`. `neckblend` mostra o peso e `rampid` permite localizar a borda sem ROI manual.
 
 Foram inspecionados os PNGs reais, incluindo câmera baixa, sol alto, máscara,
 albedo e corpo inteiro. O resultado suaviza a iluminação sob a mandíbula,
@@ -121,7 +114,7 @@ Também passaram `dotnet build --no-restore` (zero warnings/erros), importação
 Os sweeps reais produziram 144 capturas da matriz de pescoço e 56 capturas de
 preservação/debug, além das capturas iniciais e de detalhes.
 
-Logs completos em [neck_validation](../screenshots/lookdev/neck_validation/):
+Logs completos preservados no pacote privado em `screenshots/lookdev/neck_validation/`:
 `seams.log`, `before-negative-controls.log`, `plane-and-projection.log`,
 `preservation.log`, `geometry.log`, `build.log`, os três checks gerais e logs
 do Forward+/import. Godot informa pequenos vazamentos de RID no encerramento
@@ -129,7 +122,7 @@ do compositor; não houve erro de shader ou execução nos sweeps finais.
 
 ## Reproduzir
 
-Os comandos de bake, importação e regressão estão em
+Restaure primeiro os modelos e mapas do pacote privado conforme [assets/README.md](../assets/README.md). Os comandos de bake, importação e regressão estão em
 [README: Face / neck continuity](../README.md#face--neck-continuity).
 Para a inspeção dos espaços importados:
 
@@ -137,12 +130,13 @@ Para a inspeção dos espaços importados:
 timeout -s INT 60 "$GODOT" --path . --headless -s res://tools/godot/inspect_neck_geometry.gd
 ```
 
-Para demonstrar que o antes falha, por exemplo:
+Para demonstrar que o antes falha (com os 16 PNGs originais restaurados em `screenshots/lookdev/before_ganyu_ayaka/` ou apontando para a pasta do pacote privado):
 
 ```bash
-python3 tools/check_face_neck_seam.py screenshots/lookdev/before_ganyu_ayaka/ganyu_face_neck_r_m120_ramp.png
-python3 tools/check_face_neck_seam.py screenshots/lookdev/before_ganyu_ayaka/ayaka_face_neck_l_m120_ramp.png
-# ambos devem retornar exit 2
+python3 tools/check_face_neck_preservation.py --baseline-dir /caminho/para/before_ganyu_ayaka
+python3 tools/check_face_neck_seam.py /caminho/para/before_ganyu_ayaka/ganyu_face_neck_r_m120_ramp.png
+python3 tools/check_face_neck_seam.py /caminho/para/before_ganyu_ayaka/ayaka_face_neck_l_m120_ramp.png
+# os dois controles negativos devem retornar exit 2 (com a mensagem de regressão esperada)
 ```
 
 ## Limites reais

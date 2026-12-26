@@ -37,7 +37,7 @@ Para cada diferença, registrar o valor atual, o valor observado no pacote, o ef
 
 A lista acompanha a migração completa. Os relatórios de [Ayaka](migracao-ayaka.md), [Ganyu](migracao-ganyu.md) e [Raiden](migracao-raiden.md#r8) registram o isolamento, a conversão, os testes e o retorno à referência. O exercício local não substitui o backup privado antes de qualquer limpeza.
 
-- [ ] Preservar uma cópia privada dos recursos atuais, dos `.import`, dos mapas, das cenas e dos 16 [originais históricos de Ganyu e Ayaka](repo-cleanup-audit/03-screenshots-e-docs.md#originais). Registrar commit e hashes. Preservar também as alterações locais ainda fora do Git.
+- [x] Preservar uma cópia privada dos recursos atuais, dos `.import`, dos mapas, das cenas e dos 16 [originais históricos de Ganyu e Ayaka](repo-cleanup-audit/03-screenshots-e-docs.md#originais). Registrar commit e hashes. Preservar também as alterações locais ainda fora do Git. *(Concluído na [L1](repo-cleanup-audit/04-plano-de-execucao-sugerido.md#l1) e validado na [L2](repo-cleanup-audit/05-inventario-l2-e-estado-esperado.md).)*
 - [x] Reproduzir a cena principal, o estúdio e o jardim com os modelos atuais. Anotar versão do Godot, GPU, driver, resolução de 1280 × 720, câmera, pose, escala, direção da luz e variantes. Registrar falhas preexistentes antes de atribuí-las à migração.
 - [x] Usar duas cópias isoladas do projeto, uma de referência e outra de avaliação. Em ambas, gerar as imagens com [LookdevSweep](../scripts/LookdevSweep.cs) conforme o [guia de captura](../AGENTS.md#lookdev-sweeps). Guardar cada série em separado, pois o programa reutiliza os nomes dos arquivos. A variante `legacy` muda o visual e não troca a malha.
 - [x] Na cópia de avaliação, reservar uma área importável ignorada pelo Git para os arquivos convertidos. Conferir as regras antes de copiar. A pasta de recebimento continua fora da importação. Separar os mapas novos dos atuais, inclusive saídas de geradores que usam caminhos fixos.
@@ -50,9 +50,9 @@ A [análise estática de 21/12](decisions.md#comparacao-pmx) sustenta a ordem pr
 
 | Ordem | Referência atual | Primeira verificação |
 | --- | --- | --- |
-| 1. [Ayaka](../looks/ayaka.tres) | A cena prefere o GLB local quando preparado. O modelo anterior permanece disponível. | [Validado na pose estática](migracao-ayaka.md). O novo GLB atende à cena e aos dois bakes. Os mapas em uso ainda são os de controle. |
+| 1. Ayaka (`looks/ayaka.tres`) | A cena prefere o GLB local quando preparado. O modelo anterior permanece disponível. | [Validado na pose estática](migracao-ayaka.md). O novo GLB atende à cena e aos dois bakes. Os mapas em uso ainda são os de controle. |
 | 2. [Ganyu](../tools/ganyu_pmx.tres.in) | O GLB local usa seis slots e mapas próprios. O FBX anterior continua disponível. | [Validado na pose estática](migracao-ganyu.md). Cobertura composta, emissão isolada na Visão e projeção restrita à superfície do pescoço. |
-| 3. [Raiden](../looks/raiden_shogun.tres) | A cena local reúne corpo, arma, marcadores e aparência. O GLB anterior permanece disponível. | [Validada nas três cenas](migracao-raiden.md#reproduzir-r8), incluindo a paralaxe, os contatos e a reversão. |
+| 3. Raiden (`looks/raiden_shogun.tres`) | A cena local reúne corpo, arma, marcadores e aparência. O GLB anterior permanece disponível. | [Validada nas três cenas](migracao-raiden.md#reproduzir-r8), incluindo a paralaxe, os contatos e a reversão. |
 
 Para cada personagem, seguir a mesma sequência.
 
@@ -85,6 +85,7 @@ Na [R8](migracao-raiden.md#r8), os pacotes ainda continham as versões anteriore
 - [x] Compilar e abrir as três cenas sem modelos, mapas de personagem, ZIPs ou cache prévio. Verificar também `--demo` com os modelos presentes.
 - [x] [Preparar os três pacotes](../assets/README.md) sem os modelos anteriores, preservando `looks/`, e abrir as três cenas. A Ayaka ainda requer mapas de referência dessa pasta.
 - [x] Verificar a exclusão de `assets/`, `looks/` e `model-inbox/` nos pacotes Linux e Windows Desktop. Executar a versão Linux. Registrar [evidências](references.md#demo) e [decisões](decisions.md#demo).
-- [ ] Testar o executável no Windows, revisar os arquivos rastreados e a distribuição dos derivados, atualizar as estimativas do [roteiro de limpeza](repo-cleanup-audit/04-plano-de-execucao-sugerido.md) e confirmar a procedência individual.
+- [x] Revisar os arquivos rastreados, migrar a documentação pública, definir o cenário sem modelos nem `looks/`, atualizar o `.gitignore`, recalcular as estimativas e testar a restauração privada na ordem Ayaka → Ganyu → Raiden em cópia separada ([inventário L2](repo-cleanup-audit/05-inventario-l2-e-estado-esperado.md), [decisão L2](decisions.md#limpeza-l2)).
+- [ ] Testar o executável no Windows, executar a filtragem em clone descartável (L3), confirmar a procedência individual das publicações e aprovar o destino da publicação (L4).
 
 Para reverter uma personagem em uma execução, acrescentar `--ayaka-legacy`, `--ganyu-legacy` ou `--raiden-legacy` aos argumentos do projeto depois de `--`. Os três parâmetros podem ser combinados. Se uma etapa falhar, manter a configuração anterior ativa e isolar a candidata com seus resultados. Se já houver troca local, restaurar em conjunto cena, configurações, mapas e recursos da cópia de referência. Repetir os controles antes de retomar. **Nenhuma aprovação de compatibilidade autoriza automaticamente a remoção de arquivos, a reescrita do Git ou a publicação.**

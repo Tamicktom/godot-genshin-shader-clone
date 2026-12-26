@@ -2,6 +2,13 @@
 
 Use este índice para localizar a fonte de uma comparação e entender o que ela permite concluir. O [registro de decisões](decisions.md) explica como aplicamos essas observações no Godot. O [README](../README.md) reúne controles, capturas e comandos de reprodução.
 
+<a id="limpeza-l2"></a>
+## Limpeza do histórico · L2 em 26/12/2026
+
+**Cabelo da Raiden e originais históricos.** Em `tools/generate_raiden_hair_highlight.py`, os seis atlas `source/raiden_shogun 2_{0..5}.png` coincidiram byte a byte em RGB com `3f82fd5:assets/raiden-shogun/textures/gltf_embedded_{0..5}.png` após inversão vertical. Na geração da máscara `1024 × 1024`, a leitura direta alterou `128.007` pixels RGB, enquanto `main()` atualizado com `FLIP_TOP_BOTTOM` reproduziu `looks/raiden_hair_highlight.png` (SHA-256 `6522d4279f4ef3bf718627bf4f49922faa27e953883e99b65c0ce2fa9a568ed3`) com `0` pixels diferentes. Contra o pacote privado (`before_ganyu_ayaka/`), `check_face_neck_preservation.py --baseline-dir` passou nas três personagens (4/4 originais idênticos) e os dois controles negativos retornaram saída `2` (`too few face/neck pairs (5)` em Ganyu; `median RGB jump=42.00, baseline=42.00` em Ayaka).
+
+**Cópia separada pública e restauração privada.** Na cópia candidata pública de 204 arquivos (sem `assets/*` exceto `assets/README.md`, sem `looks/`, sem ZIPs, sem `screenshots/*` exceto `.gdignore`, sem `docs/images/`, sem PNGs da P3.5, sem cache `.godot/`), com Godot 4.7 .NET `5b4e0cb0f`, `dotnet build` (`0` erros/avisos), `--headless --import` (`0` linhas `ERROR:`) e `check_demo.gd` (`Demo: PASS` nas três cenas) passaram. Restaurando apenas `looks/` e os 3 ZIPs de `model-inbox/` do pacote privado (sem `assets/*/source/`), a instalação na ordem Ayaka → Ganyu → Raiden passou em `check_ayaka_model.gd`, `check_ganyu_model.gd`, `check_raiden_model.gd` (`main`/`studio`/`outdoor`) e `check_face_neck_plane.gd` nas três personagens (Ayaka `0,05787 m`, Raiden `0,05632 m`, Ganyu `0,05810 m`), com `git status` limpo sob o novo `.gitignore`. O recálculo por OID sobre `main` (`e73d7d6`) estimou `1,27 MiB` comprimidos (478 blobs, 220 caminhos) contra `471,78 MiB` originais. Ver [decisão da L2](decisions.md#limpeza-l2) e [inventário L2](repo-cleanup-audit/05-inventario-l2-e-estado-esperado.md). Estes ensaios não substituem a validação em clone filtrado da L3 nem testes em janela no Windows.
+
 <a id="limpeza-l1"></a>
 ## Limpeza do histórico · L1 em 26/12/2026
 
@@ -140,7 +147,7 @@ Para comparar, mantenha a câmera frontal e varie apenas a luz. Em **67°**, obs
 
 - Na [seção sobre a profundidade da íris](https://butteruni.github.io/2026/09/27/genshin-rendering-analysis/#先求视线在虹膜里的落点), Butteruni descreve como a direção de observação altera o ponto de leitura da íris e desloca os padrões sobrepostos em proporções diferentes. No simulador, selecione **眼部** e arraste a câmera com a luz parada. A engrenagem faz parte do desenho da Sandrone. O que aproveitamos na [P4.4](decisions.md#p44) foi o movimento relativo entre planos.
 - A [referência de shaders espaciais do Godot](https://docs.godotengine.org/en/stable/tutorials/shaders/shader_reference/spatial_shader.html#vertex-built-ins) distingue a câmera principal do ponto de vista de cada passe. Usamos `MAIN_CAM_INV_VIEW_MATRIX` para que o deslocamento acompanhe a câmera mesmo durante a renderização de sombras. A documentação define as matrizes. As distâncias de deslocamento são ajustes locais.
-- A inspeção do [modelo fornecido](../assets/raiden-shogun/source/raiden_shogun%202.glb) identificou no material `material_4` quatro partes desconectadas por olho. O disco tem 41 vértices, a pupila tem 21 e cada reflexo tem 19. O [teste local](../tools/check_eye_parallax.py) compara posição e área projetadas no Godot. A validação cobre a pose e o atlas atuais da Raiden.
+- A inspeção do modelo anterior (`assets/raiden-shogun/source/raiden_shogun 2.glb`, preservado no pacote privado) identificou no material `material_4` quatro partes desconectadas por olho. O disco tem 41 vértices, a pupila tem 21 e cada reflexo tem 19. O [teste local](../tools/check_eye_parallax.py) compara posição e área projetadas no Godot. A validação cobre a pose e o atlas atuais da Raiden.
 
 ## Capturas da Raiden no jogo
 
@@ -157,7 +164,7 @@ Essas capturas ajudam a avaliar [materiais](decisions.md#materiais) e [iluminaç
 
 ## Estudos em Unity URP
 
-- [Adrian Mendez, Genshin Impact Character Shader Breakdown](https://www.artstation.com/artwork/wJZ4Gg) apresenta uma reconstrução em Unity. A [versão local](genshin-impact-character-shader-breakdown.md) e a [comparação com Godot](shader-comparison-with-genshin-breakdown.md) ajudam a localizar os estudos de rampa, cabelo, metal, sombra facial e contorno. A comparação retrata uma etapa anterior do projeto.
+- [Adrian Mendez, Genshin Impact Character Shader Breakdown](https://www.artstation.com/artwork/wJZ4Gg) apresenta uma reconstrução em Unity. O [resumo técnico local](genshin-impact-character-shader-breakdown.md) (sem o espelho de mídia `docs/images/`) e a [comparação com Godot](shader-comparison-with-genshin-breakdown.md) ajudam a localizar os estudos de rampa, cabelo, metal, sombra facial e contorno. A comparação retrata uma etapa anterior do projeto.
 - O [estudo de divergências](urp-reference-divergence/README.md) compara o projeto à amostra mínima `URPSimpleGenshinShaders`. A [metodologia](urp-reference-divergence/01-reference-baseline.md) delimita o escopo da amostra. Ela ajuda a investigar a direção da luz e a leitura do mapa facial. Recursos ausentes na amostra podem continuar úteis no Godot. Veja as [decisões de base](decisions.md#base).
 
 ## Evidências locais

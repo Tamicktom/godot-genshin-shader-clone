@@ -2,15 +2,15 @@
 
 [Índice da auditoria](README.md) · Revisão de 26/12/2026 · Base inicial `main` em `d27d95ff52b3744d80a757fd15216a231d9f51fe` · Consolidação L1 a partir de `eeb6b89a456595ac70a859dfcf219689a35dc96c`
 
-**Parecer técnico.** A L1 foi executada em 26/12/2026: o backup inicial independente foi validado por restauração, o manifesto privado SHA-256 conferiu e o trabalho pendente foi consolidado em commits locais revisados. Podemos avançar para a L2. Nenhuma exclusão, reescrita do histórico, mudança de visibilidade ou publicação foi executada.
+**Parecer técnico.** A L1 (preservação e consolidação) e a L2 (preparação, migração documental, correção do gerador de cabelo, inventário público/privado e ensaio de restauração em cópia separada) foram concluídas em 26/12/2026. Podemos avançar para a **L3 (ensaio de filtragem em clone descartável)**. Nenhuma exclusão, reescrita do histórico, mudança de visibilidade ou publicação foi executada.
 
 **Objetivo.** Preparar uma distribuição pública com o shader, as três cenas, os robôs procedurais, os conversores e os testes. Manter em armazenamento privado os modelos, os derivados sem autorização confirmada e as referências necessárias para reproduzir os ensaios.
 
 | Etapa | Situação | Resultado necessário para avançar |
 | --- | --- | --- |
 | [L1 · Preservação](#l1) | Concluída (26/12/2026) | Backup restaurado com sucesso e trabalho consolidado em commits locais revisados |
-| [L2 · Preparação](#l2) | Próxima etapa | Pacote privado verificado, dependências corrigidas e lista de arquivos públicos aprovada |
-| [L3 · Ensaio](#l3) | Pendente | Histórico filtrado em cópia descartável e dois clones de validação aprovados |
+| [L2 · Preparação](#l2) | Concluída (26/12/2026) | Pacote privado verificado, dependências corrigidas e lista de arquivos públicos aprovada |
+| [L3 · Ensaio](#l3) | Próxima etapa | Histórico filtrado em cópia descartável e dois clones de validação aprovados |
 | [L4 · Publicação](#l4) | A decidir | Destino e referências autorizados, publicação conferida em novo clone e recuperação documentada |
 
 ## Ponto de partida
@@ -95,11 +95,11 @@ git count-objects -vH
 5. **Estado esperado.** Registrar os arquivos desejados após a migração, seus hashes e os testes de referência. Manter as mudanças preparatórias fora dos caminhos a filtrar ou reaplicá-las depois. Um filtro sobre `assets/` também removeria um README recém-adicionado nessa pasta.
 6. **Restauração.** Testar a instalação privada na ordem Ayaka, Ganyu e Raiden. Conferir se as rampas compartilhadas e os mapas da Ayaka continuam disponíveis. Registrar o que pode ser regenerado e o que depende do arquivo privado. Atualizar o [plano de migração](../migracao-modelos-oficiais.md) conforme a seleção final.
 
-**Aceite da L2.** O inventário público, o manifesto privado e as exceções do filtro estão revisados. O gerador histórico reproduz a máscara sem diferenças RGB. A documentação pública funciona sem arquivos privados e explica como restaurá-los.
+**Aceite da L2 (concluída em 26/12/2026).** O [inventário público e estado esperado](05-inventario-l2-e-estado-esperado.md), o manifesto privado (`~/backups/genshin-like-shader-l1-20261226/private-manifest.tsv`) e as cinco exceções do filtro estão revisados. O gerador histórico (`tools/generate_raiden_hair_highlight.py`) reproduz a máscara com `0` diferenças RGB (vs. `128.007` sem inversão). A documentação pública funciona com zero links quebrados para arquivos privados e explica como restaurá-los. A cópia separada passou tanto no modo público sem modelos (`Demo: PASS`, `0` erros de importação) quanto na restauração privada **Ayaka → Ganyu → Raiden** (`git status` limpo sob o `.gitignore` com `/looks/`). Ver [decisão da L2](../decisions.md#limpeza-l2) e [medições](../references.md#limpeza-l2).
 
-### Regras propostas para o futuro `.gitignore`
+### Regras aplicadas ao `.gitignore` na L2
 
-Exemplo para o cenário em que os originais de regressão, as quatro imagens da P3.5 e os mapas derivados ficam no pacote privado. Manter as regras internas de [model-inbox](../../model-inbox/.gitignore). Ajustar as exceções dos recursos próprios de `looks/` de acordo com o inventário aprovado.
+Aplicado para o cenário em que todos os modelos (`assets/*`, exceto `assets/README.md`), toda a pasta `looks/`, as capturas (`screenshots/*`, exceto `.gdignore`), as quatro imagens da P3.5 e `docs/images/` ficam no pacote privado. Mantém as regras internas de [model-inbox](../../model-inbox/.gitignore). Validado com `git check-ignore -v --no-index` e em cópia separada após a restauração privada.
 
 ```gitignore
 .godot/
@@ -121,8 +121,7 @@ Thumbs.db
 !/screenshots/.gdignore
 /assets/*
 !/assets/README.md
-/looks/**/*.png
-/looks/**/*.png.import
+/looks/
 /docs/analise-p35/*.png
 /docs/analise-p35/*.png.import
 /docs/images/
