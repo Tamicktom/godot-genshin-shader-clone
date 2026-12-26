@@ -66,7 +66,7 @@ Para cada personagem, seguir a mesma sequência.
 
 ## 4. Critérios de aceitação
 
-Executar as varreduras em janela com Forward+ e os testes numéricos sobre as imagens da mesma execução. Os comandos existentes estão no [README](../README.md#face--neck-continuity) e no [guia de captura](../AGENTS.md#lookdev-sweeps).
+Executar as varreduras em janela com Forward+ e os testes numéricos sobre as imagens da mesma execução. Os comandos existentes estão na [referência de lookdev](lookdev-reference.md#face--neck-continuity) e no [guia de captura](../AGENTS.md#lookdev-sweeps).
 
 | Escopo | Verificação futura | Aceite |
 | --- | --- | --- |

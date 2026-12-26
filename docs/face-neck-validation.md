@@ -123,7 +123,7 @@ do compositor; não houve erro de shader ou execução nos sweeps finais.
 ## Reproduzir
 
 Restaure primeiro os modelos e mapas do pacote privado conforme [assets/README.md](../assets/README.md). Os comandos de bake, importação e regressão estão em
-[README: Face / neck continuity](../README.md#face--neck-continuity).
+[Lookdev reference: Face / neck continuity](lookdev-reference.md#face--neck-continuity).
 Para a inspeção dos espaços importados:
 
 ```bash

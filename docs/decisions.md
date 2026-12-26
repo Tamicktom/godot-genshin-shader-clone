@@ -169,7 +169,7 @@ O [plano de migração](migracao-modelos-oficiais.md) propõe testar Ayaka, Gany
 
 O [shader](../shaders/genshin_toon.gdshader) identifica as partes pelas ilhas UV do atlas de 1024 pixels. A pupila se desloca em direção ao observador no plano da íris e os dois reflexos se deslocam no sentido contrário, com amplitudes distintas. O disco permanece fixo. O primeiro teste usou um plano comum à cabeça e ocultou parte da pupila distante a −45°. Ajustamos um plano por olho e reduzimos o deslocamento perto do perfil para manter os reflexos dentro do disco.
 
-No [teste do estúdio](../tools/check_eye_parallax.py), com a câmera a +45°, a pupila do olho mais próximo avançou cerca de 7,5 pixels para a direita e o centro dos dois reflexos recuou 6,6 pixels em relação à P4.3.3. A câmera frontal praticamente não mudou. A +25°, trocar apenas a direção do sol preservou as máscaras de pupila e reflexos. Os [comandos e capturas](../README.md#raidens-eye-parallax-p44) usam 1280 × 720.
+No [teste do estúdio](../tools/check_eye_parallax.py), com a câmera a +45°, a pupila do olho mais próximo avançou cerca de 7,5 pixels para a direita e o centro dos dois reflexos recuou 6,6 pixels em relação à P4.3.3. A câmera frontal praticamente não mudou. A +25°, trocar apenas a direção do sol preservou as máscaras de pupila e reflexos. Os [comandos e capturas](lookdev-reference.md#raidens-eye-parallax-p44) usam 1280 × 720.
 
 Os valores medidos descrevem o nosso close. A profundidade é uma escolha artística. A calibração pressupõe escala uniforme, pose estática e a mesma distribuição de vértices e UVs. Ao mudar o modelo, rever as regiões de `eye_depth`, os planos e o enquadramento antes de habilitar `EyeParallax`. A pose animada e o movimento independente dos olhos permanecem sem validação.
 
@@ -199,7 +199,7 @@ Com câmera frontal, elevação de 35° e resolução de 1280 × 720, medimos o 
 O [teste de regressão](../tools/check_face_bands.py) aceita até 3° de diferença por ponto e verifica se a luz volta a aparecer durante o avanço da sombra. Essa tolerância é do projeto. Uma troca de modelo, pose, câmera ou resolução exige conferir os recortes antes de interpretar os números.
 
 - A série `raiden_studio_angle_*` percorre 55° a 125° em passos de 1°. Valores positivos iluminam a direita da imagem frontal. A série anterior `raiden_studio_turn_*` usa 24° de elevação e sinal oposto.
-- Para reproduzir, use as [capturas comparativas e os comandos do estúdio](../README.md#raidens-angular-facial-shadow-p433). A tecla **vírgula** alterna com a P4.3.2. As variantes `p432` e `shade_p432` preservam a comparação.
+- Para reproduzir, use as [capturas comparativas e os comandos do estúdio](lookdev-reference.md#raidens-angular-facial-shadow-p433). A tecla **vírgula** alterna com a P4.3.2. As variantes `p432` e `shade_p432` preservam a comparação.
 - Na validação da P4.3.3, os 34 casos de continuidade passaram. Quatro capturas históricas de Ganyu e Ayaka divergiram na comparação pixel a pixel. Renderizar a P4.3.2 e a P4.3.3 na mesma máquina produziu imagens idênticas nos quatro casos. A causa da diferença histórica ficou em aberto.
 
 ### Como chegamos aqui

@@ -185,6 +185,6 @@ Essas capturas ajudam a avaliar [materiais](decisions.md#materiais) e [iluminaç
 | --- | --- | --- |
 | [Cobertura e altura do sol na P3.5](analise-p35/README.md) | Sob cobertura, os 7.425 pixels do recorte facial ficaram idênticos enquanto a roupa escureceu. A mudança de elevação também deixou o recorte inalterado. | [Visibilidade do sol e relevo](decisions.md#relevo) |
 | [Continuidade entre rosto e pescoço](face-neck-validation.md) | Registra seleção de malha, pose, escala, projeção e comparação com a mistura desligada. | [Transição no pescoço](decisions.md#pescoco) |
-| [Varreduras faciais no estúdio](../README.md#raidens-angular-facial-shadow-p433) | As capturas mostram o resultado final. O [teste de ângulos](../tools/check_face_bands.py) mede o sinal de luz em regiões fixas. | [Sombra angular](decisions.md#p433) |
+| [Varreduras faciais no estúdio](lookdev-reference.md#raidens-angular-facial-shadow-p433) | As capturas mostram o resultado final. O [teste de ângulos](../tools/check_face_bands.py) mede o sinal de luz em regiões fixas. | [Sombra angular](decisions.md#p433) |
 
 Ao incluir uma fonte, registre a autoria ou origem, o link direto, a seção útil, a observação que influenciou o trabalho e os limites da evidência. Vincule a decisão correspondente quando houver.
