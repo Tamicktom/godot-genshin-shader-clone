@@ -6,7 +6,7 @@
 
 **Recomendação para distribuição pública** — preparar uma versão do cenário C que preserve os testes e funcione sem os modelos. Os arquivos em `screenshots/` respondem por 387,63 MiB, cerca de 82% dos 471,42 MiB de blobs de `main`. O maior ganho vem de retirar as capturas de trabalho. O histórico inteiro de `looks/` ocupa apenas 1,01 MiB e contém mapas usados diretamente pelo shader.
 
-**[Plano de limpeza L1–L4](04-plano-de-execucao-sugerido.md).** Etapas [L1 · Preservação](04-plano-de-execucao-sugerido.md#l1) e [L2 · Preparação](04-plano-de-execucao-sugerido.md#l2) concluídas em 26/12/2026 (ver [inventário e estado esperado](05-inventario-l2-e-estado-esperado.md)). Próxima etapa proposta — [L3 · Ensaio](04-plano-de-execucao-sugerido.md#l3). A filtragem em clone descartável e a publicação têm critérios de aceite próprios.
+**[Plano de limpeza L1–L4](04-plano-de-execucao-sugerido.md).** Etapas [L1 · Preservação](04-plano-de-execucao-sugerido.md#l1), [L2 · Preparação](04-plano-de-execucao-sugerido.md#l2) e [L3 · Ensaio](04-plano-de-execucao-sugerido.md#l3) concluídas em 26/12/2026 (ver [inventário L2](05-inventario-l2-e-estado-esperado.md) e [relatório da L3](06-relatorio-ensaio-l3.md)). Próxima etapa — decisão sobre a [L4 · Publicação](04-plano-de-execucao-sugerido.md#l4).
 
 ## Por onde começar
 
@@ -15,6 +15,7 @@
 3. [Capturas, testes e documentação](03-screenshots-e-docs.md) mostra quais evidências guardar e quais links migrar.
 4. [Plano L1–L4](04-plano-de-execucao-sugerido.md) reúne o estado verificado, as tarefas, os critérios de aceite e a recuperação.
 5. [Inventário público e estado esperado (L2)](05-inventario-l2-e-estado-esperado.md) fixa a lista pública aprovada, o recálculo de blobs (`1,27 MiB`), as cinco exceções do filtro da L3 e os resultados do ensaio de restauração.
+6. [Relatório do ensaio L3](06-relatorio-ensaio-l3.md) documenta a execução do `git-filter-repo v2.47.0`, o `commit-map`, o tamanho efetivo (`748 KiB` em `.git`) e a validação completa nos dois clones (público e restaurado).
 
 ## Duas opções que preservam os testes
 

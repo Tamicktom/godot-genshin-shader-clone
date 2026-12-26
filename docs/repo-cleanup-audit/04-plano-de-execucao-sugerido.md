@@ -2,7 +2,7 @@
 
 [Índice da auditoria](README.md) · Revisão de 26/12/2026 · Base inicial `main` em `d27d95ff52b3744d80a757fd15216a231d9f51fe` · Consolidação L1 a partir de `eeb6b89a456595ac70a859dfcf219689a35dc96c`
 
-**Parecer técnico.** A L1 (preservação e consolidação) e a L2 (preparação, migração documental, correção do gerador de cabelo, inventário público/privado e ensaio de restauração em cópia separada) foram concluídas em 26/12/2026. Podemos avançar para a **L3 (ensaio de filtragem em clone descartável)**. Nenhuma exclusão, reescrita do histórico, mudança de visibilidade ou publicação foi executada.
+**Parecer técnico.** As etapas **L1** (preservação), **L2** (preparação) e **L3** (ensaio de filtragem em clone descartável e validação nos dois clones) foram concluídas e aprovadas em 26/12/2026 (ver [relatório da L3](06-relatorio-ensaio-l3.md)). O repositório original e os backups permanecem intactos; nenhuma publicação foi feita. **Próxima etapa: decisão do usuário sobre a L4** (destino, visibilidade e branches).
 
 **Objetivo.** Preparar uma distribuição pública com o shader, as três cenas, os robôs procedurais, os conversores e os testes. Manter em armazenamento privado os modelos, os derivados sem autorização confirmada e as referências necessárias para reproduzir os ensaios.
 
@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | [L1 · Preservação](#l1) | Concluída (26/12/2026) | Backup restaurado com sucesso e trabalho consolidado em commits locais revisados |
 | [L2 · Preparação](#l2) | Concluída (26/12/2026) | Pacote privado verificado, dependências corrigidas e lista de arquivos públicos aprovada |
-| [L3 · Ensaio](#l3) | Próxima etapa | Histórico filtrado em cópia descartável e dois clones de validação aprovados |
-| [L4 · Publicação](#l4) | A decidir | Destino e referências autorizados, publicação conferida em novo clone e recuperação documentada |
+| [L3 · Ensaio](#l3) | Concluída (26/12/2026) | Histórico filtrado em cópia descartável e dois clones de validação aprovados |
+| [L4 · Publicação](#l4) | A decidir (pronta) | Destino e referências autorizados, publicação conferida em novo clone e recuperação documentada |
 
 ## Ponto de partida
 
@@ -180,7 +180,7 @@ Comparar também os 48 PNGs de `r8/control/` com a cópia independente da R8. Ve
 | Regressão numérica | Rodar os [testes indicados no projeto](../../AGENTS.md#lookdev-sweeps), incluindo os 34 casos de continuidade, preservação e controles negativos. Conferir os motivos das falhas esperadas. |
 | Documentação e novas saídas | Conferir links e comandos no clone limpo. Garantir que o Godot não importe as capturas e que novas saídas, caches e modelos externos não apareçam para inclusão no Git. |
 
-**A validação de um clone filtrado permanece pendente.** Guardar o relatório dos dois clones com os OIDs, manifesto final, tamanho medido, resultado de cada teste e exceções justificadas. Se um critério falhar, corrigir a preparação e repetir o ensaio em outro clone.
+**Validação da L3 concluída em 26/12/2026.** O [relatório dos dois clones](06-relatorio-ensaio-l3.md) registra os OIDs filtrados (`main` em `fc124c4443b59fb64202fe03dd4b6af7ff119d30`), o `commit-map` (25/25 commits), o tamanho efetivo (`551,23 KiB` em pack / `748 KiB` em `.git`), os resultados completos do Clone 1 público (`validate_demo.py --exports`, Forward+ nas 3 cenas, 718 links válidos) e do Clone 2 restaurado (`48/48` R1 + `48/48` R8 byte a byte, 34 casos de pescoço, preservação, controles negativos, `nohairmask`, `facemap_old` e `0` diferenças RGB na máscara de cabelo). Ver [decisão da L3](../decisions.md#limpeza-l3) e [medições](../references.md#limpeza-l3).
 
 <a id="l4"></a>
 ## L4 — Publicação e recuperação

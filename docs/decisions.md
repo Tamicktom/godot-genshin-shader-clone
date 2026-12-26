@@ -4,6 +4,15 @@ Este registro reúne as escolhas que explicam o comportamento atual e as alterna
 
 O [plano de refatoração](genshin-like-refactor-plan.md#decision-log) preserva o histórico inicial. Algumas decisões daquele plano mudaram. Por exemplo, hoje usamos testes numéricos junto das capturas e a Raiden tem um mapa angular próprio.
 
+<a id="limpeza-l3"></a>
+## 26/12/2026 — Etapa L3 aprovada em clone descartável e dois clones de validação
+
+**Escopo e problema.** Antes de autorizar qualquer publicação na L4, era necessário comprovar que o filtro de histórico elimina todos os caminhos e blobs privados sem corromper o repositório e sem regressão visual ou numérica tanto na árvore pública quanto na restauração privada.
+
+**Escolha e execução.** Executamos `git-filter-repo` v2.47.0 em um clone bare descartável (`~/backups/genshin-like-shader-l3-20261226/filtered-trial.git`) contendo apenas as quatro branches de projeto (`0` `refs/t3/*`, `0` `refs/remotes/*`), usando lista explícita `literal:` de 983 caminhos históricos e preservando as cinco exceções obrigatórias da [L2](#limpeza-l2). Todos os 25 commits foram mantidos sem remoção de merges ou commits vazios; o tamanho em clone novo caiu para `551,23 KiB` em pack (`748 KiB` em `.git`).
+
+**Evidências e limites.** Os dois clones independentes — público (Clone 1) e restaurado com o pacote privado (Clone 2) — passaram em todos os critérios de aceite da L3, incluindo `validate_demo.py --exports`, abertura Forward+ das três cenas na Arc B580, restauração Ayaka → Ganyu → Raiden, `48/48` controles R1 e `48/48` controles R8 idênticos byte a byte, 34 casos de pescoço, preservação, controles negativos, `nohairmask`, `facemap_old` e `0` diferenças RGB na máscara de cabelo. Ver [relatório da L3](repo-cleanup-audit/06-relatorio-ensaio-l3.md) e [medições](references.md#limpeza-l3). A execução do binário `.exe` em Windows continua não testada neste host Linux, e o envio remoto segue bloqueado até aprovação explícita da L4 (destino, visibilidade e branches).
+
 <a id="limpeza-l2"></a>
 ## 26/12/2026 — Etapa L2 de preparação da árvore pública e restauração privada
 

@@ -2,6 +2,13 @@
 
 Use este índice para localizar a fonte de uma comparação e entender o que ela permite concluir. O [registro de decisões](decisions.md) explica como aplicamos essas observações no Godot. O [README](../README.md) reúne controles, capturas e comandos de reprodução.
 
+<a id="limpeza-l3"></a>
+## Limpeza do histórico · L3 em 26/12/2026
+
+**Filtragem e integridade.** Com `git-filter-repo` v2.47.0 (`a40bce548d2c`) sobre clone bare das 4 branches a partir de `737261988737ab92004e563cb4da1c8aaaa7b556` (lista explícita `literal:` de 983 caminhos), `filtered-trial.git` mapeou 25/25 commits (`main` → `fc124c4443b59fb64202fe03dd4b6af7ff119d30`), passou em `git fsck --full` (`678` objetos, `0` erros), removeu `0` caminhos/OIDs exclusivos proibidos restantes e reproduziu 205/205 arquivos de `HEAD` com SHA-256 idêntico ao manifesto da L2. Em segundo clone novo, `size-pack` foi `551,23 KiB` (`748 KiB` em `.git`, `1,8 MiB` no total).
+
+**Dois clones em Forward+ (Godot 4.7 .NET `5b4e0cb0f`, X11, 1280 × 720, Intel Arc B580, Mesa 26.2.4, Vulkan 1.4.354).** O **Clone 1 (público)** passou em `dotnet build`, `--headless --import` (`0` erros), `validate_demo.py --exports` (`Demo: PASS`; `Linux.zip` e `Windows Desktop.zip` com 256 entradas cada), abertura em janela Forward+ das três cenas, `0` `.import` em `screenshots/`, `718/718` links internos válidos e `git status` limpo. O **Clone 2 (restaurado)** com `looks/`, `model-inbox/`, `assets/*/source/`, controles R1 e `before_ganyu_ayaka/` passou na importação limpa (com exatamente os 5 diagnósticos conhecidos `surfaces.is_empty()` do FBX antigo da Ganyu), preparação Ayaka → Ganyu → Raiden + modos `--*-legacy`, `check_face_neck_plane.gd`, gerador de cabelo (`0` diferenças RGB), `validate_raiden.py --display-driver x11 --compare-r1` (`48/48` R1 idênticos), comparação byte a byte de `48/48` R8 contra o arquivo privado, `check_shade_coverage.py`, `check_face_map.py`, `check_band_separation.py`, A/B `nohairmask` (`6.985` px) e `facemap_old` (`360.629` px), dois controles negativos (exit `2` com causas esperadas) e `git status` limpo. Ver [relatório da L3](repo-cleanup-audit/06-relatorio-ensaio-l3.md) e [decisão da L3](decisions.md#limpeza-l3).
+
 <a id="limpeza-l2"></a>
 ## Limpeza do histórico · L2 em 26/12/2026
 
