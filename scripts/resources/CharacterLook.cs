@@ -13,6 +13,7 @@ public readonly struct ResolvedLookSlot
 {
 	public ToonPreset Preset { get; init; }
 	public bool DoubleSided { get; init; }
+	public bool AlphaScissor { get; init; }
 	public bool EnableOutline { get; init; }
 	public bool IncludeInOutlineMask { get; init; }
 	public float OutlineWidth { get; init; }
@@ -91,6 +92,14 @@ public partial class CharacterLook : Resource
 	/// <summary>RGBA stores the cheek threshold, legacy glint, underside and legacy threshold.</summary>
 	[Export]
 	public Texture2D FaceReliefTex { get; set; }
+
+	/// <summary>Painted face and iris controls run bottom-up on the PMX. Mesh bakes stay in native UVs.</summary>
+	[Export]
+	public bool FlipFaceControlV { get; set; }
+
+	/// <summary>Local +X disk normal for symmetric eyes. Zero retains the posed GLB's two planes.</summary>
+	[Export]
+	public Vector3 MirroredIrisAxis { get; set; }
 
 	/// <summary>Use the two-sided shadow sweep authored for Raiden's face UVs.</summary>
 	[Export]
@@ -226,6 +235,7 @@ public partial class CharacterLook : Resource
 				{
 					Preset = slot.Preset,
 					DoubleSided = slot.DoubleSided,
+					AlphaScissor = slot.AlphaScissor,
 					EnableOutline = slot.EnableOutline,
 					IncludeInOutlineMask = slot.IncludeInOutlineMask,
 					OutlineWidth = slot.OutlineWidth,

@@ -125,6 +125,7 @@ public static class ShaderParams
 	public const string FaceReliefTex = "face_relief_tex";
 	public const string UseFaceRelief = "use_face_relief";
 	public const string AngularFaceShadow = "angular_face_shadow";
+	public const string FlipFaceControlV = "flip_face_control_v";
 	public const string FaceBands = "face_bands";
 	public const string LegacyFaceRelief = "legacy_face_relief";
 	public const string FaceLightTex = "face_light_tex";
@@ -132,6 +133,7 @@ public static class ShaderParams
 	public const string FringeStrength = "fringe_strength";
 	public const string DetailMode = "detail_mode";
 	public const string DetailTex = "detail_tex";
+	public const string MirroredIrisAxis = "mirrored_iris_axis";
 	public const string EyeParallax = "eye_parallax";
 	public const string SurfaceFinish = "surface_finish";
 	public const string SilkStrength = "silk_strength";

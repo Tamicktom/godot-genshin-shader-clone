@@ -2,3 +2,17 @@
 .godot/
 /android/
 /builds/
+
+# Local conversion from the private PMX package
+/assets/ayaka/official/
+/screenshots/ayaka-migration/
+
+/assets/ganyu/official/
+/screenshots/ganyu-migration/
+
+/assets/raiden-shogun/official/
+/screenshots/raiden-migration/
+/tools/__pycache__/
+
+# Keep procedural previews separate from character regression captures.
+/screenshots/demo/

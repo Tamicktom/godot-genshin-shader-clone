@@ -152,6 +152,7 @@ uniform bool use_face_light = false;
 // R/A: current/legacy mirrored cheek. G/B: legacy glint and underside in fixed UVs.
 uniform sampler2D face_relief_tex : filter_linear, repeat_disable;
 uniform bool use_face_relief = false;
+uniform bool flip_face_control_v = false;
 uniform bool face_bands = false;
 uniform bool angular_face_shadow = false;
 uniform bool legacy_face_relief = false;
@@ -200,6 +201,7 @@ uniform float cloth_shadow_strength : hint_range(0.0, 2.0) = 1.0;
 uniform int detail_mode : hint_enum("Off", "Face", "Iris", "Surface") = 0;
 uniform sampler2D detail_tex : filter_linear, repeat_disable;
 uniform bool eye_parallax = false;
+uniform vec3 mirrored_iris_axis = vec3(0.0);
 const int DETAIL_FACE = 1;
 const int DETAIL_IRIS = 2;
 const int DETAIL_SURFACE = 3;
@@ -227,7 +229,7 @@ group_uniforms Debug;
 // 28 iris disk, pupil and catchlights.
 uniform int debug_view : hint_range(0, 28) = 0;
 // Slot index uploaded per material so mismatched presets are visible.
-uniform float debug_slot_id : hint_range(0.0, 8.0) = 0.0;
+uniform float debug_slot_id : hint_range(0.0, 11.0) = 0.0;
 
 // Passed fragment → light (TANGENT/BINORMAL/UV/FRAGCOORD are not available inside light()).
 varying float v_mask_pass;
@@ -244,12 +246,18 @@ varying float v_outfit_ao;
 varying vec3 v_ambient;
 varying vec3 v_bounce; // sky, floor, lantern pool weights
 
-// The 1024px head atlas has four disconnected mesh islands per eye.
+// Only the painted controls and depth classifier use this convention.
+vec2 iris_control_uv(vec2 uv) {
+	return flip_face_control_v ? vec2(uv.x, 1.0 - uv.y) : uv;
+}
+
+// Four UV regions per eye, independent of mesh connectivity.
 // Use the gaps between islands so every vertex in a layer moves together.
+const float WHITE_GLINT_DEPTH = 0.029;
 float eye_depth(vec2 uv) {
-	vec2 p = uv * 1024.0;
+	vec2 p = iris_control_uv(uv) * 1024.0;
 	if (p.x > 982.0 && p.y > 181.0) return -0.019; // recessed pupil
-	if (p.x < 884.0 && p.y > 186.0) return 0.029; // white reflection
+	if (p.x < 884.0 && p.y > 186.0) return WHITE_GLINT_DEPTH;
 	if (p.x < 928.0 && p.y > 208.0) return 0.018; // lavender reflection
 	return 0.0;
 }
@@ -264,11 +272,27 @@ void vertex() {
 		// Plane normals fitted to the two iris disks in the supplied mesh.
 		// Project along each disk to avoid burying the far pupil under it.
 		vec3 axis = VERTEX.x < 0.3 ? vec3(0.369, -0.262, 0.892) : vec3(0.704, -0.229, 0.673);
-		float facing = smoothstep(0.42, 0.82, dot(view_axis, axis));
+		float depth = eye_depth(UV);
+		bool mirrored = mirrored_iris_axis.z > 0.0;
+		if (mirrored) {
+			axis = mirrored_iris_axis;
+			axis.x *= sign(VERTEX.x);
+			// From above the upper lid partly hides the white glint on the PMX.
+			// Give the unobstructed lavender glint more of the vertical travel.
+			if (depth > 0.0) {
+				vec3 up = normalize(cross(forward, to_model * head_right));
+				bool white = depth == WHITE_GLINT_DEPTH;
+				// The lavender glint approaches the outer rim at negative yaw.
+				if (!white) lateral.x *= 0.5;
+				float travel = white ? 0.2 : 1.5;
+				lateral += up * max(0.0, dot(lateral, up)) * (travel - 1.0);
+			}
+		}
+		// Fade the far eye sooner on the PMX, before the nose hides a glint.
+		float facing = smoothstep(mirrored ? 0.70 : 0.42, 0.82, dot(view_axis, axis));
 		vec3 slide = lateral - axis * dot(axis, lateral);
 		// The outer reflection has very little clearance at three-quarter views.
 		// Return to the mesh's own depth as the head reaches profile.
-		float depth = eye_depth(UV);
 		float fade = smoothstep(0.48, depth > 0.0 ? 0.89 : 0.76, dot(view_axis, forward));
 		VERTEX -= slide * depth * facing * fade;
 	}
@@ -394,7 +418,7 @@ void fragment() {
 	}
 	v_detail = vec3(0.0);
 	if (detail_mode == DETAIL_IRIS || detail_mode == DETAIL_SURFACE) {
-		v_detail = texture(detail_tex, UV).rgb;
+		v_detail = texture(detail_tex, detail_mode == DETAIL_IRIS ? iris_control_uv(UV) : UV).rgb;
 	}
 	if (detail_mode == DETAIL_IRIS) {
 		// B: lid occlusion below 0.5, lower iris above, separate catchlight islands.
@@ -481,6 +505,9 @@ vec3 slot_debug_color(float slot_id) {
 	if (id == 8) {
 		return vec3(0.05, 0.85, 0.75);
 	}
+	if (id == 9) return vec3(0.1, 0.35, 1.0); // PMX sword
+	if (id == 10) return vec3(1.0, 0.12, 0.45); // AL1
+	if (id == 11) return vec3(0.25, 1.0, 1.0); // sleeves and bow
 	return vec3(0.55, 0.55, 0.55);
 }
 
@@ -624,9 +651,12 @@ void light() {
 			if (!use_face_shadow && v_neck_side < 0.0) {
 				base_face_uv.x = 2.0 * face_mirror_axis - base_face_uv.x;
 			}
+			// Only painted controls use the bottom-up reference. Keep mesh bakes in atlas UVs.
+			float mesh_v = base_face_uv.y;
+			if (flip_face_control_v) base_face_uv.y = 1.0 - mesh_v;
 			vec2 face_uv = vec2(2.0 * face_mirror_axis - base_face_uv.x, base_face_uv.y);
 			vec2 sample_uv = ((dot_r < 0.0) != rear) ? face_uv : base_face_uv;
-			face_map_value = angular ? texture(face_light_tex, sample_uv).a : texture(face_shadow_tex, sample_uv).r;
+			face_map_value = angular ? texture(face_light_tex, sample_uv).a : texture(face_shadow_tex, vec2(sample_uv.x, mesh_v)).r;
 			float edge_soft = face_soft;
 			if (use_face_light) {
 				// The jaw straddles the seam. Sample the same fixed contact

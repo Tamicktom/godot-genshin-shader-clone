@@ -1,16 +1,18 @@
 [gd_scene format=3 uid="uid://dacq8mvdsft41"]
 
-[ext_resource type="PackedScene" uid="uid://bq2plwp241cmi" path="res://assets/ayaka/source/Ayaka.glb" id="1_model"]
+[ext_resource type="Script" uid="uid://b5xy6s1w1fa2w" path="res://scripts/LocalCharacterModel.cs" id="1_model"]
 [ext_resource type="Script" uid="uid://dn74ubfjfnce0" path="res://scripts/ApplyCharacterLook.cs" id="2_apply"]
-[ext_resource type="Resource" path="res://looks/ayaka.tres" id="3_look"]
 [ext_resource type="Script" uid="uid://dxxuemymc6pv0" path="res://scripts/SpinY.cs" id="4_spin"]
 
 [node name="Ayaka" type="Node3D"]
 script = ExtResource("2_apply")
-Look = ExtResource("3_look")
 HeadNodePath = NodePath("HeadAxes")
 SkipNamePatterns = PackedStringArray("*spa*")
 LogSlotResolution = false
+metadata/framing_bounds = AABB(-0.067340476, -0.011755047, -0.040019571, 0.134680943, 0.273872238, 0.078355552)
+
+[node name="FaceFocus" type="Marker3D" parent="."]
+position = Vector3(0.00000011944, 0.17153233, 0.001402292)
 
 [node name="HeadAxes" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0)
@@ -18,4 +20,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0)
 [node name="SpinY" type="Node" parent="."]
 script = ExtResource("4_spin")
 
-[node name="Model" parent="." instance=ExtResource("1_model")]
+[node name="Model" type="Node3D" parent="."]
+script = ExtResource("1_model")
+DemoVariant = 0
+LocalModel = "res://assets/ayaka/official/Ayaka.glb"
+LocalLook = "res://looks/ayaka.tres"
+LegacyLook = "res://looks/ayaka.tres"
+LegacyModel = "res://assets/ayaka/source/Ayaka.glb"
+LegacyArgument = "--ayaka-legacy"

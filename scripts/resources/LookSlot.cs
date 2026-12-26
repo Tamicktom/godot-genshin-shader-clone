@@ -61,6 +61,9 @@ public partial class LookSlot : Resource
 	public bool DoubleSided { get; set; }
 
 	[Export]
+	public bool AlphaScissor { get; set; }
+
+	[Export]
 	public bool EnableOutline { get; set; } = true;
 
 	/// <summary>

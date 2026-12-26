@@ -31,17 +31,25 @@ public partial class RaidenStudio : Node3D
 		0.699f, 0.229f, 1f, 15f, -4f, FocusOffset: new(0.106f, 0f, 0.27f));
 
 	// Horizontal forward of the supplied pose before the studio turntable rotates.
-	private const float RestHeadYaw = 31.34f;
-	internal float HeadYaw => RestHeadYaw + _character.RotationDegrees.Y;
+	internal const float RestHeadYaw = 31.34f;
+	private bool LocalPose => _character.GetNodeOrNull<Node>("Model")?.HasMeta("local_pose") == true;
+	internal bool Demo => _character.HasMeta("demo_name");
+	internal float HeadYaw => (Demo || LocalPose ? 0 : RestHeadYaw) + _character.RotationDegrees.Y;
+
+	private LookdevSweep.Framing CameraView(LookdevSweep.Framing view) =>
+		Demo ? DemoStage.View(view) : LocalPose ? LookdevSweep.LocalView(view) : view;
 	private LookdevSweep.Framing Eyes => new($"{Views[0].Name}_eyes", "RaidenShogun", true,
 		0.898f, 0.066f, 1f, RestHeadYaw, 9.18f, FocusOffset: new(0.159f, 0f, 0.246f));
 
-	internal IEnumerable<LookdevSweep.Framing> SweepViews(bool includeDetails)
+	internal IEnumerable<LookdevSweep.Framing> SweepViews(bool includeDetails, bool eyeStudy)
 	{
 		foreach (var view in Views) yield return view;
 		if (!includeDetails) yield break;
 		yield return Eyes;
-		foreach (int yaw in new[] { -60, -45, -25, 25, 45, 60 })
+		int[] eyeAngles = eyeStudy
+			? [-60, -50, -45, -40, -35, -30, -25, 25, 30, 35, 40, 45, 50, 60]
+			: [-60, -45, -25, 25, 45, 60];
+		foreach (int yaw in eyeAngles)
 			yield return Eyes with { Name = $"{Eyes.Name}_{yaw}", YawDegrees = RestHeadYaw + yaw };
 		yield return Eyes with { Name = $"{Eyes.Name}_high", PitchDegrees = -12f };
 		yield return Eyes with { Name = $"{Eyes.Name}_low", PitchDegrees = 28f };
@@ -131,10 +139,13 @@ public partial class RaidenStudio : Node3D
 		_lastPose = pose;
 		_contactVisible = visible;
 		Transform3D inverse = pose.AffineInverse();
+		// Fit the parallel contact lobes to the robot boots (centres ±0.244 m, length 0.43 m).
+		if (Demo) inverse = inverse.Scaled(new Vector3(0.33f, 1f, 0.60f));
 		foreach (var material in FloorMaterials)
 		{
 			material.SetShaderParameter("contact_from_world", inverse);
 			material.SetShaderParameter("ground_contact", visible);
+			material.SetShaderParameter("parallel_soles", _character.HasMeta("parallel_soles"));
 		}
 	}
 
@@ -302,7 +313,7 @@ public partial class RaidenStudio : Node3D
 		_spin.Paused = true;
 		_character.Rotation = Vector3.Zero;
 		Sun.RotationDegrees = _initialSun;
-		LookdevSweep.FrameCamera(_camera, Views[0]);
+		LookdevSweep.FrameCamera(_camera, CameraView(Views[0]));
 	}
 
 	private void InspectDetail(LookdevSweep.Framing view)
@@ -310,7 +321,7 @@ public partial class RaidenStudio : Node3D
 		// The detail offsets are measured from the starting pose.
 		_spin.Paused = true;
 		_character.Rotation = Vector3.Zero;
-		LookdevSweep.FrameCamera(_camera, view);
+		LookdevSweep.FrameCamera(_camera, CameraView(view));
 	}
 
 	protected virtual void CaptureDay()
@@ -460,12 +471,13 @@ public partial class RaidenStudio : Node3D
 	{
 		switch (index)
 		{
-			case 0: LookdevSweep.FrameCamera(_camera, Views[0]); break;
-			case 1: LookdevSweep.FrameCamera(_camera, Views[1]); break;
-			case 2: LookdevSweep.FrameCamera(_camera, Views[2]); break;
+			case 0: LookdevSweep.FrameCamera(_camera, CameraView(Views[0])); break;
+			case 1: LookdevSweep.FrameCamera(_camera, CameraView(Views[1])); break;
+			case 2: LookdevSweep.FrameCamera(_camera, CameraView(Views[2])); break;
 			case 3:
-				LookdevSweep.FrameCamera(_camera, Views[3]);
-				Sun.RotationDegrees = new Vector3(Views[3].SunPitchDegrees, Views[3].SunYawDegrees, 0f);
+				LookdevSweep.FrameCamera(_camera, CameraView(Views[3]));
+				var back = CameraView(Views[3]);
+				Sun.RotationDegrees = new Vector3(back.SunPitchDegrees, back.SunYawDegrees, 0f);
 				break;
 			case 4: InspectDetail(Palm); break;
 			case 5: InspectDetail(Sword); break;

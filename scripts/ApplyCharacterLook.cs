@@ -550,8 +550,7 @@ public partial class ApplyCharacterLook : Node3D
 		material.SetShaderParameter(ShaderParams.UseAlbedoTexture, albedoTexture != null);
 		material.SetShaderParameter(ShaderParams.AlbedoColor, albedoColor);
 		material.SetShaderParameter(ShaderParams.TextureLodBias, Look.TextureLodBias);
-		// Keep everything opaque for correct depth. Original GLB materials are opaque.
-		material.SetShaderParameter(ShaderParams.UseAlphaScissor, false);
+		material.SetShaderParameter(ShaderParams.UseAlphaScissor, resolved.AlphaScissor);
 		material.SetShaderParameter(ShaderParams.AlphaScissorThreshold, 0.5f);
 		material.SetShaderParameter(ShaderParams.DoubleSided, resolved.DoubleSided);
 
@@ -573,10 +572,16 @@ public partial class ApplyCharacterLook : Node3D
 		material.SetShaderParameter(ShaderParams.EyeParallax, eyeParallax);
 		bool faceLight = Look.FaceLightTex != null && (detail is DetailMode.Face or DetailMode.Iris || neckBlend);
 		material.SetShaderParameter(ShaderParams.UseFaceLight, faceLight);
-		if (faceLight && detail != DetailMode.Iris)
+		if (detail == DetailMode.Iris)
+		{
+			material.SetShaderParameter(ShaderParams.MirroredIrisAxis, Look.MirroredIrisAxis);
+			material.SetShaderParameter(ShaderParams.FlipFaceControlV, Look.FlipFaceControlV);
+		}
+		else if (faceLight)
 		{
 			material.SetShaderParameter(ShaderParams.FaceLightTex, Look.FaceLightTex);
 			BindExtraMap(material, ShaderParams.FaceReliefTex, ShaderParams.UseFaceRelief, Look.FaceReliefTex);
+			material.SetShaderParameter(ShaderParams.FlipFaceControlV, Look.FlipFaceControlV);
 			material.SetShaderParameter(ShaderParams.FaceBands, Look.FaceBands);
 			material.SetShaderParameter(ShaderParams.AngularFaceShadow, Look.AngularFaceShadow);
 		}

@@ -2,6 +2,7 @@
 // (10 units per metre). The anchors follow the turntable and camera orbits.
 uniform mat4 contact_from_world;
 uniform bool ground_contact = false;
+uniform bool parallel_soles = false;
 
 float sole_distance(vec2 p, vec2 a, vec2 b) {
 	vec2 axis = b - a;
@@ -18,6 +19,11 @@ vec3 contact_transmission(vec3 world_position) {
 	float front = sole_distance(p.xz, vec2(1.14, 0.02), vec2(1.22, 1.31));
 	float toe = sole_distance(p.xz, vec2(1.15, -1.82), vec2(1.17, -1.42));
 	float back = sole_distance(p.xz, vec2(1.32, -2.60), vec2(1.17, -1.42));
+	if (parallel_soles) {
+		front = sole_distance(vec2(abs(p.x), p.z), vec2(0.75, -0.40), vec2(0.86, 1.05));
+		toe = front;
+		back = front;
+	}
 	float core = 1.0 - smoothstep(0.18, 0.64, min(front, toe));
 	float soft = 1.0 - smoothstep(0.02, 1.55, min(front, back));
 	float occlusion = (0.48 * core + 0.32 * soft) * (1.0 - smoothstep(0.06, 0.65, abs(p.y)));

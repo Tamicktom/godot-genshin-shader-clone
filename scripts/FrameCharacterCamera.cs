@@ -48,6 +48,9 @@ public partial class FrameCharacterCamera : Camera3D
 	// Offset from the AABB focus point, retained when orbiting or resizing.
 	public Vector3 FocusOffset { get; set; }
 
+	// Space occupied by the demo controls in viewport units.
+	internal float LeftInset { get; set; }
+
 	public override void _Ready()
 	{
 		GetViewport().SizeChanged += OnViewportSizeChanged;
@@ -76,7 +79,10 @@ public partial class FrameCharacterCamera : Camera3D
 			return;
 		}
 
-		Aabb bounds = ComputeAabb(target);
+		// A fixed local frame keeps authored shots stable across rigged and rigid imports.
+		Aabb bounds = target is Node3D root && root.HasMeta("framing_bounds")
+			? root.GlobalTransform * root.GetMeta("framing_bounds").AsAabb()
+			: ComputeAabb(target);
 		if (bounds.Size == Vector3.Zero)
 		{
 			return;
@@ -103,6 +109,14 @@ public partial class FrameCharacterCamera : Camera3D
 		float horizontalFov = 2.0f * Mathf.Atan(Mathf.Tan(verticalFov * 0.5f) * aspect);
 		float limitingFov = Mathf.Min(verticalFov, horizontalFov);
 		float distance = radius / Mathf.Max(Mathf.Tan(limitingFov * 0.5f), 0.001f);
+
+		if (LeftInset > 0f)
+		{
+			float available = Mathf.Max(viewportSize.X - LeftInset, 1f);
+			if (!UseFocus) distance *= Mathf.Max(1f, viewportSize.Y * 1.52f / available);
+			HOffset = -distance * Mathf.Tan(verticalFov * 0.5f) * LeftInset / viewportSize.Y;
+		}
+		else HOffset = 0f;
 
 		float yaw = Mathf.DegToRad(YawDegrees);
 		float pitch = Mathf.DegToRad(PitchDegrees);

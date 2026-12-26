@@ -44,7 +44,8 @@ public partial class LookdevSweep : Node
 		float SunYawDegrees = float.NaN,
 		float SunPitchDegrees = -25.0f,
 		Vector3 FocusOffset = default,
-		int Cover = 0);
+		int Cover = 0,
+		bool Isolate = false);
 
 	/// <summary>
 	/// Shader params go to every toon material (prefix "outline:" = its NextPass hull). Scene keys are "sun:prop",
@@ -189,13 +190,138 @@ public partial class LookdevSweep : Node
 		}
 	}
 
-	private static IEnumerable<Framing> AllFramings()
+	// Only the isolated R3 study sets this metadata. The rest pose faces +Z.
+	private static readonly Framing[] RaidenStudy =
+	{
+		new("front", "RaidenShogun", true, 0.50f, 1.24f, 1f, 0f, 0f, FocusOffset: new Vector3(0, 0, 0.30f)),
+		new("back", "RaidenShogun", true, 0.50f, 1.24f, 1f, 180f, 0f, FocusOffset: new Vector3(0, 0, 0.30f)),
+		new("profile", "RaidenShogun", true, 0.50f, 1.24f, 1f, 90f, 0f),
+		new("face", "RaidenShogun", true, 0.91f, 0.265f, 1f, 0f, 0f,
+			FocusOffset: new Vector3(0, 0, 0.39f)),
+		new("obi", "RaidenShogun", true, 0.685f, 0.32f, 1f, 12f, -3f,
+			FocusOffset: new Vector3(0, 0, 0.34f)),
+	};
+
+	private static Framing[] RaidenPoseViews(string scene) =>
+	[
+		new($"raiden_{scene}_full", "RaidenShogun", true, 0.50f, 1.26f, 1f, 14f, -4f),
+		new($"raiden_{scene}_rear", "RaidenShogun", true, 0.50f, 1.26f, 1f, 180f, 0f),
+		new($"raiden_{scene}_face", "RaidenShogun", true, 0.90f, 0.28f, 1f, 0f, 5.7f, FocusOffset: new(0, 0, 0.14f)),
+		new($"raiden_{scene}_feet", "RaidenShogun", true, 0.07f, 0.30f, 1f, 40f, -18f, FocusOffset: new(0, 0, 0.03f)),
+		new($"raiden_{scene}_palm", "RaidenShogun", true, 0.786f, 0.126f, 1f, -135f, 3f, FocusOffset: new(-0.79f, 0, -0.04f)),
+		new($"raiden_{scene}_guard", "RaidenShogun", true, 0.66f, 0.148f, 1f, -51f, -12f, FocusOffset: new(-0.83f, 0, -0.046f)),
+		new($"raiden_{scene}_sword", "RaidenShogun", true, 0.47f, 1.05f, 1f, 8f, 0f, FocusOffset: new(-0.78f, 0, -0.046f)),
+	];
+
+	// R7 shares the rigid pose and face cameras. Keep the sun fixed across
+	// material comparisons and move it independently for the sleeve and rim.
+	private static IEnumerable<Framing> FinishViews(RaidenStudio studio)
+	{
+		foreach (var view in RaidenPoseViews("studio"))
+		{
+			if (view.Name == "raiden_studio_guard")
+			{
+				var guard = view with { YawDegrees = -29f };
+				yield return guard;
+				yield return guard with { Name = "raiden_studio_guard_backlight", SunYawDegrees = 151f };
+			}
+			else if (view.Name != "raiden_studio_face") yield return view;
+		}
+		var face = FaceStudy(studio.Views[1], false);
+		yield return face;
+		yield return FaceStudy(studio.Views[3], false);
+		yield return face with { Name = "raiden_studio_fringe_side", YawDegrees = -57f, FocusOffset = new(0, 0, 0.13f) };
+		var obi = new Framing("raiden_studio_obi", "RaidenShogun", true, 0.665f, 0.225f, 1f, 10f, -4f,
+			FocusOffset: new(0, 0, 0.12f));
+		yield return obi;
+		yield return obi with { Name = "raiden_studio_obi_cover", Cover = 2 };
+		var braid = new Framing("raiden_studio_braid", "RaidenShogun", true, 0.615f, 0.95f, 1f, 172f, -4f,
+			FocusOffset: new(0, 0, -0.34f));
+		yield return braid;
+		yield return braid with { Name = "raiden_studio_braid_backlight", SunYawDegrees = -8f };
+		var sleeve = new Framing("raiden_studio_sleeve", "RaidenShogun", true, 0.645f, 0.44f, 1f, 5f, -4f, -105f,
+			FocusOffset: new(-0.48f, 0, -0.17f));
+		yield return sleeve;
+		yield return sleeve with { Name = "raiden_studio_fold", SunYawDegrees = -85f };
+		yield return sleeve with { Name = "raiden_studio_cloth_front", SunYawDegrees = 12f };
+		yield return sleeve with { Name = "raiden_studio_cloth_side", SunYawDegrees = -115f };
+	}
+
+	// R5 uses the measured frontal head and the R4 root. Keep old camera names
+	// inside a separate capture directory for the numeric checks.
+	private static Framing FaceStudy(Framing view, bool eyeStudy)
+	{
+		if (view.Name == "raiden_full")
+			return view with { FocusRadius = 1.26f, Isolate = true };
+		if (view.Name.StartsWith("raiden_face_neck_front_low_"))
+			return view with { YawDegrees = 0, SunYawDegrees = view.SunYawDegrees - 31f };
+		if (!view.Name.StartsWith("raiden_studio_") || view.Target != "RaidenShogun")
+			return view;
+		bool frontal = view.Name.StartsWith("raiden_studio_angle_");
+		float sun = view.SunYawDegrees;
+		if (float.IsNaN(sun)) sun = -53f;
+		sun -= RaidenStudio.RestHeadYaw;
+		if (eyeStudy && view.Name.StartsWith("raiden_studio_eyes"))
+			return view with {
+				FocusHeightFraction = 0.8955f, FocusOffset = new(0, 0, 0.13f),
+				YawDegrees = view.YawDegrees - RaidenStudio.RestHeadYaw,
+				PitchDegrees = view.PitchDegrees - 9.18f + 5.695f, SunYawDegrees = sun
+			};
+		return view with {
+			FocusHeightFraction = 0.894f, FocusRadius = 0.235f,
+			FocusOffset = new(frontal ? 0f : -0.069f, 0, 0.13f),
+			YawDegrees = frontal ? 0f : -11.34f, PitchDegrees = -3f,
+			SunYawDegrees = sun
+		};
+	}
+
+	// Both F6 shortcuts and the sweep use the measured offsets for the local pose.
+	internal static Framing LocalView(Framing view)
+	{
+		if (view.Name is "ganyu_full" or "ayaka_full") return view with { Isolate = true };
+		string name = view.Name.Replace("raiden_outdoor_", "raiden_studio_");
+		if (name is "raiden_studio_palm" or "raiden_studio_sword" or "raiden_studio_feet" or "raiden_studio_guard")
+		{
+			Framing detail = Array.Find(RaidenPoseViews("studio"), f => f.Name == name);
+			return detail with { Name = view.Name, YawDegrees = name.EndsWith("_guard") ? -29f : detail.YawDegrees };
+		}
+		if (name == "raiden_studio_braid")
+			return view with { FocusHeightFraction = 0.615f, FocusRadius = 0.95f, YawDegrees = 172f,
+				PitchDegrees = -4f, FocusOffset = new(0, 0, -0.34f) };
+		if (name == "raiden_studio_profile")
+			return view with { YawDegrees = 90f, FocusOffset = new(0, 0, 0.13f) };
+		if (name is "raiden_studio_obi" or "raiden_obi" || name.StartsWith("raiden_studio_obi_"))
+			return view with { FocusHeightFraction = 0.665f, FocusRadius = 0.225f, FocusOffset = new(0, 0, 0.12f) };
+		if (name == "raiden_rear")
+			return view with { FocusRadius = 1.26f, Isolate = true };
+		if (name.StartsWith("raiden_studio_eyes"))
+			return FaceStudy(view with { Name = name }, true) with { Name = view.Name };
+		if (view.Name is "raiden_studio_full" or "raiden_studio_fringe_side" ||
+				view.Name.StartsWith("raiden_studio_cloth_"))
+			return view;
+		return FaceStudy(view, false);
+	}
+
+	private static IEnumerable<Framing> AllFramings(bool includeExtra)
 	{
 		foreach (Framing framing in Framings)
 		{
 			yield return framing;
 		}
 
+		if (!includeExtra)
+		{
+			yield break;
+		}
+
+		// Keep the historic ayaka_full crop for regression tests. Check the complete
+		// silhouette and the isolated profile separately when comparing imports.
+		yield return new Framing("ayaka_standing", "Ayaka", true, 0.40f, 1.18f, 1.0f, 0.0f, 0.0f);
+		yield return new Framing("ayaka_profile", "face:Ayaka", true, 0.80f, 0.34f, 1.0f, -90.0f, 0.0f);
+		yield return new Framing("ganyu_standing", "Ganyu", true, 0.50f, 1.16f, 1.0f, 0.0f, 0.0f, Isolate: true);
+		yield return new Framing("ganyu_vision", "Ganyu", true, 0.63f, 0.21f, 1.0f, 75.0f, -4.0f,
+			FocusOffset: new Vector3(0.14f, 0.0f, 0.20f), Isolate: true);
+		yield return new Framing("ganyu_profile", "face:Ganyu", true, 0.85f, 0.34f, 1.0f, 90.0f, 0.0f);
 		foreach (Framing framing in FaceYawFramings())
 		{
 			yield return framing;
@@ -387,7 +513,6 @@ public partial class LookdevSweep : Node
 			}),
 			new LookVariant("facemap_old", new Dictionary<string, Godot.Variant>
 			{
-				[ShaderParams.FaceShadowTex] = GD.Load<Texture2D>("res://looks/raiden_face_shadow.png"),
 				[ShaderParams.FaceMirrorAxis] = 0.5f,
 				[ShaderParams.DetailMode] = 0,
 				[ShaderParams.UseHairLight] = false,
@@ -446,6 +571,8 @@ public partial class LookdevSweep : Node
 	private int _settle = -1;
 	private bool _failed;
 
+	private bool _hasRobot;
+
 	public override void _Ready()
 	{
 		if (!HasArg("--lookdev"))
@@ -471,8 +598,47 @@ public partial class LookdevSweep : Node
 		HashSet<string> framingFilter = ArgList("--lookdev-framings=");
 		var studio = GetParent() as RaidenStudio;
 		var variants = BuildVariants(studio is RaidenOutdoor);
-		foreach (Framing framing in studio?.SweepViews(framingFilter.Count > 0) ?? AllFramings())
+		var characters = GetNode(CharactersPath);
+		_hasRobot = DemoStage.HasRobot(characters);
+		const string oldMap = "res://looks/raiden_face_shadow.png";
+		if (variantFilter.Count == 0 || variantFilter.Contains("facemap_old"))
 		{
+			if (!_hasRobot && ResourceLoader.Exists(oldMap))
+				Array.Find(variants, v => v.Name == "facemap_old").Params[ShaderParams.FaceShadowTex] = GD.Load<Texture2D>(oldMap);
+			else
+				variants = Array.FindAll(variants, v => v.Name != "facemap_old");
+		}
+		bool localPose = GetNodeOrNull<Node>($"{CharactersPath}/RaidenShogun/Model")?.HasMeta("local_pose") == true;
+		bool eyeStudy = HasMeta("raiden_r6");
+		var views = studio?.SweepViews(framingFilter.Count > 0, eyeStudy || localPose) ?? AllFramings(framingFilter.Count > 0);
+		bool faceStudy = HasMeta("raiden_r5") || eyeStudy;
+		if (faceStudy && variantFilter.Count == 0) variantFilter.Add("ramp");
+		if (HasMeta("raiden_r7"))
+		{
+			if (studio != null && studio is not RaidenOutdoor) views = FinishViews(studio);
+			if (variantFilter.Count == 0) variantFilter.Add("ramp");
+			variants = [.. variants,
+				new("noemis", new() { [ShaderParams.EmissionStrength] = 0f }, new() { ["env:glow_enabled"] = false }),
+				new("noao", new() { [ShaderParams.UseOutfitAo] = false }),
+				new("noreflections", new() { [ShaderParams.RefinedReflections] = false }),
+				new("sunset_noreflections", new() { [ShaderParams.RefinedReflections] = false })];
+		}
+		else if (HasMeta("raiden_r4"))
+		{
+			views = RaidenPoseViews(GetMeta("raiden_r4").AsString());
+			if (variantFilter.Count == 0) variantFilter.Add("ramp");
+		}
+		else if (HasMeta("raiden_r3"))
+		{
+			views = RaidenStudy;
+			if (variantFilter.Count == 0)
+				variantFilter.UnionWith(new[] { "ramp", "albedo", "dbg_slot", "rampid" });
+		}
+		foreach (Framing view in views)
+		{
+			string target = view.Target.StartsWith("face:") ? view.Target[5..] : view.Target;
+			bool robot = target.Length > 0 && characters.GetNodeOrNull(target)?.HasMeta("demo_name") == true;
+			Framing framing = robot ? DemoStage.View(view) : localPose ? LocalView(view) : faceStudy ? FaceStudy(view, eyeStudy) : view;
 			// Face sweeps are opt-in (by name or prefix) so a plain --lookdev stays short.
 			bool isFace = framing.Name.Contains("_face_", StringComparison.Ordinal);
 			bool wanted = framingFilter.Count == 0
@@ -543,7 +709,15 @@ public partial class LookdevSweep : Node
 		}
 
 		(Framing framing, LookVariant variant) = _shots[_index];
-		Capture($"lookdev/{framing.Name}_{variant.Name}.png");
+		string folder = HasMeta("raiden_r3") ? "raiden-migration/r3" : "lookdev";
+		if (HasMeta("raiden_r4")) folder = $"raiden-migration/r4/{GetMeta("weapon_case").AsString()}";
+		if (HasMeta("raiden_r5")) folder = HasMeta("baseline") ? "raiden-migration/r5/baseline" : "raiden-migration/r5";
+		if (HasMeta("raiden_r7")) folder = "raiden-migration/r7";
+		if (HasMeta("raiden_r6")) folder = "raiden-migration/r6";
+		if (HasMeta("raiden_r8")) folder = HasMeta("baseline") ? "raiden-migration/r8/baseline" : "raiden-migration/r8";
+		if (HasMeta("r8_control")) folder = "raiden-migration/r8/" + GetMeta("r8_control").AsString();
+		if (_hasRobot) folder = "demo/" + folder;
+		Capture($"{folder}/{framing.Name}_{variant.Name}.png");
 		_index++;
 		_settle = -1;
 	}
@@ -650,11 +824,12 @@ public partial class LookdevSweep : Node
 		Framing f = shot.Framing;
 		// Isolate close-ups: another character in the background contaminates
 		// whole-image boundary measurements and the A/B difference.
+		bool face = f.Target.StartsWith("face:", StringComparison.Ordinal);
+		string isolated = face ? f.Target.Substring(5) : f.Isolate ? f.Target : null;
 		foreach (Node child in _characters.GetChildren())
 		{
 			if (child is Node3D character)
-				character.Visible = !f.Target.StartsWith("face:", StringComparison.Ordinal)
-					|| character.Name == f.Target.Substring(5);
+				character.Visible = isolated == null || character.Name == isolated;
 		}
 		if (_sun != null)
 		{
@@ -670,9 +845,9 @@ public partial class LookdevSweep : Node
 		foreach (Node child in _characters.GetChildren())
 			if (child is ApplyCharacterLook look) look.UpdateHeadShadow(0);
 
-		if (f.Target.StartsWith("face:", StringComparison.Ordinal))
+		if (face)
 		{
-			FrameFace(GetNode<Node3D>($"{CharactersPath}/{f.Target.Substring(5)}"), f);
+			FrameFace(GetNode<Node3D>($"{CharactersPath}/{isolated}"), f);
 			return;
 		}
 
@@ -719,6 +894,8 @@ public partial class LookdevSweep : Node
 			}
 		}
 
+		// A static export can retain the original head-shot centre without a rig.
+		centre ??= (character.FindChild("FaceFocus", true, false) as Marker3D)?.GlobalPosition;
 		if (centre == null)
 		{
 			Aabb bounds = new();

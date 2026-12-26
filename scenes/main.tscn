@@ -134,6 +134,7 @@ PitchDegrees = -2.0
 mesh = SubResource("PlaneMesh_ground")
 
 [node name="Characters" type="Node3D" parent="." unique_id=1879187437]
+metadata/framing_bounds = AABB(-2.2070932, -0.026032824, -0.6084562, 5.126733, 2.1248853, 1.2510252)
 
 [node name="Ayaka" parent="Characters" unique_id=941352959 instance=ExtResource("7_ayaka")]
 transform = Transform3D(10.5, 0, 0, 0, 10.5, 0, 0, 0, 10.5, -2.2, 0, 0)

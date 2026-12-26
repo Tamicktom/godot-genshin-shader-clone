@@ -1,0 +1,4 @@
+# Keep downloaded packages and extracted files local.
+/*
+!/.gitignore
+!/.gdignore

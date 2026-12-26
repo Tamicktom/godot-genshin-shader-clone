@@ -28,8 +28,8 @@ public partial class SceneSidebar : CanvasLayer
 	private static readonly SceneEntry[] Scenes =
 	{
 		new("Lineup (3 Personagens)", "res://scenes/main.tscn"),
-		new("Raiden — Jardim Costeiro", "res://scenes/raiden_outdoor.tscn"),
-		new("Raiden — Estúdio", "res://scenes/raiden_studio.tscn"),
+		new("Jardim Costeiro", "res://scenes/raiden_outdoor.tscn"),
+		new("Estúdio", "res://scenes/raiden_studio.tscn"),
 	};
 
 	private static readonly MainFraming[] MainFramings =
@@ -450,6 +450,7 @@ public partial class SceneSidebar : CanvasLayer
 		_debugView = 0;
 
 		RebuildDynamicSections();
+		UpdateDemoFraming();
 		SyncAllControlsToUi();
 	}
 
@@ -488,6 +489,11 @@ public partial class SceneSidebar : CanvasLayer
 			RefreshCharacterToggleButtons();
 		}
 
+		if (target.HasMeta("demo_name"))
+		{
+			bool visor = framing.FocusHeight > 0.7f;
+			framing = framing with { FocusHeight = visor ? 0.795f : 0.5f, FocusRadius = visor ? 0.48f : 1.24f };
+		}
 		_camera.TargetPath = _camera.GetPathTo(target);
 		_camera.UseFocus = framing.UseFocus;
 		_camera.FocusHeightFraction = framing.FocusHeight;
@@ -643,6 +649,14 @@ public partial class SceneSidebar : CanvasLayer
 		_sidebarOpen = open;
 		_panel.Visible = open;
 		_openButton.Visible = !open;
+		UpdateDemoFraming();
+	}
+
+	private void UpdateDemoFraming()
+	{
+		if (!IsInstanceValid(_camera) || !IsInstanceValid(_charactersRoot) || !DemoStage.HasRobot(_charactersRoot)) return;
+		_camera.LeftInset = _sidebarOpen ? SidebarWidth : 0f;
+		_camera.FrameTarget();
 	}
 
 	private static void ToggleFullscreen()
@@ -1015,7 +1029,7 @@ public partial class SceneSidebar : CanvasLayer
 			if (!_syncingUi) _studio?.SetGradeStrength((float)value);
 		});
 
-		var modeLabel = new Label { Text = "Pipeline Raiden (D L F H O C B V N M J P)" };
+		var modeLabel = new Label { Text = "Pipeline (D L F H O C B V N M J P)" };
 		modeLabel.AddThemeFontSizeOverride("font_size", 11);
 		modeLabel.AddThemeColorOverride("font_color", new Color(0.75f, 0.78f, 0.88f));
 		_lightingModeBox.AddChild(modeLabel);
@@ -1217,7 +1231,12 @@ public partial class SceneSidebar : CanvasLayer
 				int index = i;
 				var btn = new Button
 				{
-					Text = labels[i],
+					Text = _studio.Demo ? i switch
+					{
+						1 when _studio is not RaidenOutdoor => "2 • Visor",
+						4 => "5 • Mão", 5 => "6 • Braço", 6 => "7 • Ombro",
+						7 => "8 • Costas", 9 => "0 • Peito", _ => labels[i]
+					} : labels[i],
 					SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
 					ClipText = true,
 				};
@@ -1239,9 +1258,16 @@ public partial class SceneSidebar : CanvasLayer
 			foreach (MainFraming framing in MainFramings)
 			{
 				MainFraming captured = framing;
+				string label = framing.Label;
+				if (framing.TargetChild.Length > 0 &&
+					_charactersRoot.GetNodeOrNull(framing.TargetChild) is { } target && target.HasMeta("demo_name"))
+				{
+					label = label[..4] + target.GetMeta("demo_name").AsString();
+					if (framing.FocusHeight > 0.7f) label += " Visor";
+				}
 				var btn = new Button
 				{
-					Text = framing.Label,
+					Text = label,
 					SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
 					ClipText = true,
 				};
@@ -1274,7 +1300,8 @@ public partial class SceneSidebar : CanvasLayer
 		foreach (Node3D character in characters)
 		{
 			Node3D captured = character;
-			string displayName = character.Name.ToString().Replace("Shogun", "");
+			string displayName = character.HasMeta("demo_name") ? character.GetMeta("demo_name").AsString()
+				: character.Name.ToString().Replace("Shogun", "");
 			var btn = new Button
 			{
 				Text = displayName,
@@ -1293,6 +1320,8 @@ public partial class SceneSidebar : CanvasLayer
 		// Studio-only controls
 		_timeControls.Visible = _studio != null;
 		_lightingModeBox.Visible = _studio != null;
+		_eyeParallaxToggle.Visible = _angularFaceToggle.Visible = _smoothCheeksToggle.Visible =
+			_faceBandsToggle.Visible = _studio?.Demo != true;
 		_fogToggle.Visible = _worldEnv?.Environment != null && _boundScenePath != "res://scenes/raiden_studio.tscn";
 		_glowToggle.Visible = _worldEnv?.Environment != null;
 		_compOutlineToggle.Visible = _compositorEffect != null;

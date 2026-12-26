@@ -41,7 +41,7 @@ public partial class CaptureSceneScreenshot : Node
 	{
 		bool sweeping = Array.IndexOf(OS.GetCmdlineUserArgs(), "--lookdev") >= 0;
 		bool exported = OS.HasFeature("template");
-		SetProcess(Enabled && !sweeping && !exported);
+		SetProcess(Enabled && !sweeping && !exported && DisplayServer.GetName() != "headless");
 	}
 
 	public override void _Process(double delta)
@@ -99,6 +99,7 @@ public partial class CaptureSceneScreenshot : Node
 		}
 
 		string safeName = string.IsNullOrWhiteSpace(fileName) ? "scene_loaded.png" : fileName.Trim();
+		if (DemoStage.HasRobot(GetNode(RequiredNodePath))) safeName = "demo/" + safeName;
 		string path = ProjectSettings.GlobalizePath($"res://screenshots/{safeName}");
 		DirAccess.MakeDirRecursiveAbsolute(path.GetBaseDir());
 		Error error = image.SavePng(path);
