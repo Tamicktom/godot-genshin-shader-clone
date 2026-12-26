@@ -32,6 +32,10 @@ func occlusion(point: Vector3, normal: Vector3, reach: float) -> Vector2:
 
 ## The callback returns RGB weights with unit alpha.
 func rasterize(node: MeshInstance3D, controls: Callable) -> Image:
+	return rasterize_group([node], controls)
+
+
+func accumulate(node: MeshInstance3D, controls: Callable, image: Image) -> void:
 	var arrays := node.mesh.surface_get_arrays(0)
 	var pos: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
@@ -43,8 +47,6 @@ func rasterize(node: MeshInstance3D, controls: Callable) -> Image:
 		normals[i] = (normal_basis * normals[i]).normalized()
 		uv[i] = uv[i] * SIZE - Vector2.ONE * 0.5
 
-	# Accumulate overlapping islands before filtering. Alpha stores the count.
-	var image := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBAF)
 	for t in range(0, indices.size(), 3):
 		var i := indices[t]
 		var j := indices[t+1]
@@ -69,6 +71,12 @@ func rasterize(node: MeshInstance3D, controls: Callable) -> Image:
 				var n := (u*normals[i] + v*normals[j] + w*normals[k]).normalized()
 				image.set_pixel(x, y, image.get_pixel(x, y) + controls.call(point, n))
 
+
+func rasterize_group(nodes: Array, controls: Callable) -> Image:
+	# Combine overlapping islands across surfaces before filtering. Alpha stores the count.
+	var image := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBAF)
+	for node in nodes:
+		accumulate(node, controls, image)
 	# A normalized tent filter also pads UV borders without black seams.
 	var output := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGB8)
 	for y in SIZE:

@@ -66,8 +66,7 @@ def smoothstep(edge0: float, edge1: float, x: float) -> float:
 	return t * t * (3.0 - 2.0 * t)
 
 
-def main() -> None:
-	src = Image.open(HAIR_ALBEDO).convert("RGB")
+def build(src: Image.Image) -> Image.Image:
 	w, h = src.size
 	pixels = src.load()
 
@@ -120,9 +119,14 @@ def main() -> None:
 			out_px[x, y] = (v, v, v)
 			lit += 1
 
+	print(f"lit pixels={lit} ({100.0 * lit / (w * h):.2f}%)")
+	return out
+
+
+def main() -> None:
 	OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-	out.save(OUT_PATH)
-	print(f"lit pixels={lit} ({100.0 * lit / (w * h):.2f}%) wrote {OUT_PATH}")
+	build(Image.open(HAIR_ALBEDO).convert("RGB")).save(OUT_PATH)
+	print(f"wrote {OUT_PATH}")
 
 
 if __name__ == "__main__":

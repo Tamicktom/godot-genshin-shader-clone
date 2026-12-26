@@ -106,6 +106,7 @@ def check(image_path: Path, ids_path: Path, weights_path: Path, before_path: Pat
 def main() -> int:
 	parser = argparse.ArgumentParser(description=__doc__)
 	parser.add_argument("image", nargs="?", type=Path)
+	parser.add_argument("--captures-dir", type=Path, default=CAPTURES)
 	parser.add_argument("--characters", nargs="+", choices=("raiden", "ganyu", "ayaka"), default=("raiden", "ganyu", "ayaka"))
 	parser.add_argument("--ids", type=Path)
 	parser.add_argument("--weights", type=Path)
@@ -114,12 +115,12 @@ def main() -> int:
 	if args.image is None and any((args.ids, args.weights, args.before)):
 		parser.error("capture overrides require an image argument")
 	paths = [args.image] if args.image else [
-		CAPTURES / f"{character}_face_neck_{side}{light}_ramp.png"
+		args.captures_dir / f"{character}_face_neck_{side}{light}_ramp.png"
 		for character in args.characters for side in ("r", "l") for light in ("", "_m120", "_m60", "_p90")
 	]
 	if not args.image:
 		paths.extend(
-			CAPTURES / f"{character}_face_neck_{view}_ramp.png"
+			args.captures_dir / f"{character}_face_neck_{view}_ramp.png"
 			for character in args.characters
 			for view in (("r_high", "l_high") if character == "raiden" else ("r_high", "l_high", "r_low", "l_low"))
 		)

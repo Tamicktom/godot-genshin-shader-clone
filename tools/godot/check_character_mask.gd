@@ -7,7 +7,24 @@ func _initialize() -> void:
 
 func run() -> void:
 	var scene := preload("res://scenes/raiden_studio.tscn").instantiate()
+	var r7 := "--raiden-r7" in OS.get_cmdline_user_args()
+	var raiden := scene.get_node("Characters/RaidenShogun") as Node3D
+	if r7:
+		var pose := load("res://tools/godot/check_raiden_pose.gd")
+		if not pose.assemble(raiden, "al1", 7):
+			scene.free()
+			quit(1)
+			return
 	root.add_child(scene)
+	if r7:
+		for node in raiden.find_children("*", "MeshInstance3D", true, false):
+			var mat := node.get_active_material(0) as ShaderMaterial
+			var slot := int(mat.get_shader_parameter("debug_slot_id"))
+			if node.get_layer_mask_value(2) != (slot not in [0, 4]) or \
+					(mat.next_pass != null) != (slot not in [4, 9, 10]):
+				push_error("Unexpected R7 mask or hull: " + str(node.name))
+				quit(1)
+				return
 	var original: Camera3D = scene.get_node("Camera3D")
 	var mask: Camera3D = scene.get_node("CharacterMaskPass/MaskViewport/MaskCamera")
 	var other := Camera3D.new()

@@ -12,9 +12,9 @@ from PIL import Image, ImageChops, ImageFilter
 CAPTURES = Path(__file__).resolve().parents[1] / "screenshots/lookdev"
 
 
-def check(stem: str) -> bool:
+def check(stem: str, captures: Path) -> bool:
     def load(variant: str) -> Image.Image:
-        return Image.open(CAPTURES / f"{stem}_{variant}.png").convert("RGB")
+        return Image.open(captures / f"{stem}_{variant}.png").convert("RGB")
 
     unlit_difference = ImageChops.difference(load("albedo"), load("albedo_noneckblend"))
     weights = load("neckblend")
@@ -35,20 +35,22 @@ def check(stem: str) -> bool:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--captures-dir", type=Path, default=CAPTURES)
+    parser.add_argument("--include-raiden", action="store_true", help="also compare the two Raiden baselines")
     parser.add_argument("--baseline-dir", type=Path, default=CAPTURES / "before_ganyu_ayaka",
                         help="independent pre-change renders captured with the same GPU and driver")
     args = parser.parse_args()
-    if args.baseline_dir.resolve() == CAPTURES.resolve():
+    if args.baseline_dir.resolve() == args.captures_dir.resolve():
         parser.error("baseline must be independent of the current captures")
     passed = True
     for character in ("raiden", "ganyu", "ayaka"):
-        passed = check(f"{character}_full") and passed
+        passed = check(f"{character}_full", args.captures_dir) and passed
     # Check the preserved pre-implementation captures against the disabled path.
-    for character in ("ganyu", "ayaka"):
+    for character in (("raiden", "ganyu", "ayaka") if args.include_raiden else ("ganyu", "ayaka")):
         for side in ("r", "l"):
             name = f"{character}_face_neck_{side}_m120_noneckblend.png"
             original = Image.open(args.baseline_dir / name).convert("RGB")
-            current = Image.open(CAPTURES / name).convert("RGB")
+            current = Image.open(args.captures_dir / name).convert("RGB")
             identical = ImageChops.difference(original, current).getbbox() is None
             print(f"{name}: original baseline identical={identical}")
             passed = identical and passed

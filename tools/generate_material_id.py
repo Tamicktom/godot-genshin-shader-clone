@@ -16,6 +16,7 @@ Fallback classifiers:
 Usage:
 	python3 tools/generate_material_id.py            # every atlas in JOBS
 	python3 tools/generate_material_id.py --preview  # also writes *_preview.png
+	python3 tools/generate_material_id.py --ganyu-legacy  # force the FBX atlas and tracked outputs
 """
 
 from __future__ import annotations
@@ -27,7 +28,9 @@ from pathlib import Path
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
+AYAKA = "assets/ayaka/official" if (ROOT / "assets/ayaka/official/Ayaka.glb").is_file() else "assets/ayaka/source"
 OUT_DIR = ROOT / "looks/material_id"
+GANYU_LOCAL = ROOT / "assets/ganyu/official"
 
 SKIN, HAIR, CLOTH_LIGHT, CLOTH_DARK, METAL, ACCENT, NEUTRAL, FACE = range(8)
 
@@ -38,8 +41,8 @@ JOBS: list[tuple[str, str, str]] = [
 	("assets/raiden-shogun/source/raiden_shogun 2_3.png", "raiden_dress", "body"),
 	("assets/raiden-shogun/source/raiden_shogun 2_4.png", "raiden_legs", "body"),
 	("assets/raiden-shogun/source/raiden_shogun 2_5.png", "raiden_weapon", "weapon"),
-	("assets/ayaka/source/Ayaka_发.png", "ayaka_hair", "hair"),
-	("assets/ayaka/source/Ayaka_服.png", "ayaka_cloth", "body"),
+	(f"{AYAKA}/Ayaka_发.png", "ayaka_hair", "hair"),
+	(f"{AYAKA}/Ayaka_服.png", "ayaka_cloth", "body"),
 	("assets/ganyu/source/Avatar_Girl_Bow_Ganyu_Tex_Hair_Diffuse.png", "ganyu_hair", "hair"),
 	("assets/ganyu/source/Avatar_Girl_Bow_Ganyu_Tex_Body_Diffuse.png", "ganyu_body", "body"),
 ]
@@ -193,9 +196,14 @@ def main() -> None:
 	preview = "--preview" in sys.argv
 	OUT_DIR.mkdir(parents=True, exist_ok=True)
 	for rel, stem, mode in JOBS:
-		ids = build(ROOT / rel, stem, mode)
+		src = ROOT / rel
+		folder = OUT_DIR
+		if stem.startswith("ganyu_") and (GANYU_LOCAL / "Ganyu.tres").is_file() and "--ganyu-legacy" not in sys.argv:
+			src = GANYU_LOCAL / f"Ganyu_{mode.title()}_Diffuse.png"
+			folder = GANYU_LOCAL
+		ids = build(src, stem, mode)
 		encoded = ids.point(lambda i: i * 32)
-		out = OUT_DIR / f"{stem}.png"
+		out = folder / f"{stem}.png"
 		encoded.save(out)
 		hist = ids.histogram()[:8]
 		total = sum(hist) or 1

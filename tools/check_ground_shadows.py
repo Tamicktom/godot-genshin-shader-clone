@@ -1,24 +1,8 @@
 #!/usr/bin/env python3
 """P4.2 ground receivers at the fixed 1280×720 feet framing in README.md."""
-from PIL import Image, ImageChops, ImageStat
+from PIL import ImageChops, ImageStat
 
-from check_raiden_studio import CAPTURES, load
-
-
-def feet(scene, variant):
-    path = CAPTURES / f"raiden_{scene}_feet_{variant}.png"
-    if not path.is_file():
-        raise SystemExit(f"Missing {path}. Run the P4.2 sweep first.")
-    with Image.open(path) as image:
-        if image.size != (1280, 720):
-            raise SystemExit(f"Unexpected resolution in {path}")
-        return image.convert("RGB")
-
-
-def red_drop(scene, before, after):
-    # The local emitter is warm. Compare red against the same shot without
-    # one feature, so directional shadows and exposure cancel out.
-    return ImageChops.subtract(feet(scene, before), feet(scene, after)).getchannel("R")
+from check_environment import LightingViews
 
 
 def mean(image, box):
@@ -26,10 +10,21 @@ def mean(image, box):
 
 
 def main():
+    views = LightingViews()
+
+    def red_drop(scene, before, after):
+        # Compare the warm emitter with one feature disabled in the same framing.
+        name = scene + "_feet"
+        return ImageChops.subtract(views.image(name, before), views.image(name, after)).getchannel("R")
+
     soles = [(450, 532, 518, 546), (690, 470, 750, 482)]
     # Two different shadows extend to the right with a lit gap between them.
     rear, front = (910, 448, 940, 470), (910, 560, 940, 584)
     gap = (910, 500, 940, 520)
+    if views.local:
+        soles = [(460, 527, 490, 539), (620, 599, 652, 610)]
+        rear, front = (930, 458, 960, 475), (930, 510, 960, 530)
+        gap = (930, 488, 960, 496)
     checks = {}
     for scene in ("studio", "outdoor"):
         for label, old, new in (("day", "p41", "ramp"), ("night", "night_nocontact", "night")):
@@ -47,7 +42,7 @@ def main():
     checks["weaker projection with distant lamp"] = mean(near, front) > mean(far, front) + 30
     for lighting in ("night", "interior"):
         checks[f"{lighting} portrait preserved"] = ImageChops.difference(
-            load(f"face_{lighting}"), load(f"face_{lighting}_p41")).getbbox() is None
+            views.face(lighting), views.face(lighting + "_p41")).getbbox() is None
     for name, passed in checks.items():
         print(f"{'PASS' if passed else 'FAIL'}: {name}")
     return 0 if all(checks.values()) else 1

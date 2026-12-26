@@ -56,4 +56,12 @@ def main():
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--raiden-r7", action="store_true", help="check the isolated PMX finish study")
+    if parser.parse_args().raiden_r7:
+        from check_raiden_finish import cloth
+        cloth()
+        raise SystemExit(0)
     raise SystemExit(main())

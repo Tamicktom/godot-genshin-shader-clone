@@ -16,8 +16,8 @@ from PIL import Image, ImageChops, ImageStat
 CAPTURES = Path(__file__).resolve().parents[1] / "screenshots/lookdev"
 
 
-def load(variant: str) -> Image.Image:
-	path = CAPTURES / f"raiden_studio_{variant}.png"
+def load(variant: str, captures: Path = CAPTURES) -> Image.Image:
+	path = captures / f"raiden_studio_{variant}.png"
 	if not path.exists():
 		raise SystemExit(f"Missing {path}. Render the studio sweep first.")
 	image = Image.open(path).convert("RGB")
@@ -331,4 +331,12 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+	import argparse
+
+	parser = argparse.ArgumentParser(description=__doc__)
+	parser.add_argument("--raiden-r7", action="store_true", help="check the isolated PMX finish study")
+	if parser.parse_args().raiden_r7:
+		from check_raiden_finish import studio
+		studio()
+		raise SystemExit(0)
 	raise SystemExit(main())

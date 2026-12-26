@@ -3,7 +3,13 @@ const PosedMesh = preload("res://tools/godot/posed_mesh.gd")
 func _initialize():
 	call_deferred("inspect")
 func inspect():
-	for path in ["res://assets/ganyu/source/ganyu.fbx", "res://assets/ayaka/source/Ayaka.glb"]:
+	var ayaka := "res://assets/ayaka/official/Ayaka.glb"
+	if "--ayaka-legacy" in OS.get_cmdline_user_args() or not ResourceLoader.exists(ayaka):
+		ayaka = "res://assets/ayaka/source/Ayaka.glb"
+	var ganyu := "res://assets/ganyu/official/Ganyu.glb"
+	if "--ganyu-legacy" in OS.get_cmdline_user_args() or not ResourceLoader.exists("res://assets/ganyu/official/Ganyu.tres"):
+		ganyu = "res://assets/ganyu/source/ganyu.fbx"
+	for path in [ganyu, ayaka]:
 		var model = load(path).instantiate()
 		root.add_child(model)
 		await process_frame

@@ -1,12 +1,9 @@
 extends SceneTree
 ## Bake the clothing only. Leave moving hair and handheld props out of the BVH.
-const MODEL := "res://assets/raiden-shogun/source/raiden_shogun 2.glb"
-const OUTPUT := "res://looks/details/raiden_ao_%s.png"
-const TARGETS := {"Body.002": "body", "Accs.002": "metal", "Dress.002": "dress"}
-const SKIN := "material_12" # Hands, neck and legs can occlude cloth, never receive this effect.
 const UvOcclusion := preload("res://tools/godot/uv_occlusion.gd")
 const REACH := 0.46 # 4.6 cm at the reference scale
 
+var profile := preload("res://tools/godot/raiden_bake.gd").new()
 var baker := UvOcclusion.new()
 
 
@@ -15,32 +12,43 @@ func _initialize() -> void:
 
 
 func bake() -> void:
-	var model: Node = load(MODEL).instantiate()
+	var model := profile.instantiate()
+	if not model:
+		quit(1)
+		return
 	root.add_child(model)
+	var targets := profile.outfit
+	var blockers := profile.blockers
 	var surfaces := {}
 	var faces := PackedVector3Array()
 	for node: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-		var material := node.mesh.surface_get_material(0).resource_name
-		if material not in TARGETS and material != SKIN:
+		var key := profile.key(node)
+		if key not in targets and key not in blockers:
 			continue
-		if node.skin != null or surfaces.has(material) or node.mesh.get_surface_count() != 1:
-			push_error("Expected one rigid surface for " + material)
+		if node.skin != null or surfaces.has(key) or node.mesh.get_surface_count() != 1:
+			push_error("Expected one rigid surface for " + key)
 			quit(1)
 			return
-		surfaces[material] = node
+		surfaces[key] = node
 		for point in node.mesh.get_faces():
 			faces.append(node.global_transform * point)
-	if surfaces.size() != TARGETS.size() + 1 or not baker.setup(faces):
+	if surfaces.size() != targets.size() + blockers.size() or not baker.setup(faces):
 		push_error("Missing Raiden outfit meshes")
 		quit(1)
 		return
-	for material: String in TARGETS:
-		var double_sided := material == "Dress.002"
-		var output := baker.rasterize(surfaces[material], controls.bind(double_sided))
+	for group in ["body", "metal", "dress", "fabric"]:
+		var receivers := []
+		for key in targets:
+			if targets[key] == group:
+				receivers.append(surfaces[key])
+		if receivers.is_empty():
+			continue
+		var double_sided: bool = group == "dress"
+		var output := baker.rasterize_group(receivers, controls.bind(double_sided))
 		output.convert(Image.FORMAT_RGB8 if double_sided else Image.FORMAT_L8)
-		var path := OUTPUT % TARGETS[material]
-		var err := output.save_png(path)
-		print(path, " ", error_string(err))
+		var destination := profile.destination.path_join("raiden_ao_%s.png" % group)
+		var err := output.save_png(destination)
+		print(destination, " ", error_string(err))
 		if err != OK:
 			quit(1)
 			return

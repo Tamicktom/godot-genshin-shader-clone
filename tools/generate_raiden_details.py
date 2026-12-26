@@ -4,6 +4,7 @@
 Run from any directory. These shapes are independent of albedo and of the
 mesh bake. Y increases towards the top of the head on the face and bangs.
 """
+import argparse
 from math import cos, radians
 from pathlib import Path
 
@@ -365,11 +366,20 @@ def weapon():
 	return Image.merge("RGB", (channel(), gold, channel())).resize((256, 256), Image.Resampling.BOX)
 
 
-if __name__ == "__main__":
-	OUT.mkdir(parents=True, exist_ok=True)
-	for name, build in [("face", face), ("face_light", face_light),
-					("face_relief", face_relief), ("head", head), ("body", body),
-					("cloth_shadow", cloth_shadow), ("weapon", weapon)]:
-		path = OUT / f"raiden_{name}.png"
+def generate(output, *, face_only=False):
+	output.mkdir(parents=True, exist_ok=True)
+	builders = [("face", face), ("face_light", face_light), ("face_relief", face_relief)]
+	if not face_only:
+		builders.extend([("head", head), ("body", body), ("cloth_shadow", cloth_shadow), ("weapon", weapon)])
+	for name, build in builders:
+		path = output / f"raiden_{name}.png"
 		build().save(path)
-		print(path.relative_to(OUT.parent.parent))
+		print(path)
+
+
+if __name__ == "__main__":
+	parser = argparse.ArgumentParser(description=__doc__)
+	parser.add_argument("--output", type=Path, default=OUT)
+	parser.add_argument("--face-only", action="store_true")
+	args = parser.parse_args()
+	generate(args.output, face_only=args.face_only)

@@ -9,6 +9,13 @@ var frames := 0
 
 func _initialize() -> void:
 	var main = load("res://scenes/main.tscn").instantiate()
+	main.set("Enabled", false)
+	if "--raiden-r5" in OS.get_cmdline_user_args():
+		var pose := preload("res://tools/godot/check_raiden_pose.gd")
+		if not pose.assemble(main.get_node("Characters/RaidenShogun"), "al1", 5):
+			main.free()
+			quit(1)
+			return
 	root.add_child(main)
 	characters = main.get_node("Characters")
 	for character in characters.get_children():
@@ -72,6 +79,7 @@ func check(character: Node3D) -> bool:
 ## Sampling uses the same bilinear data map and skin-ID filter as the shader.
 func check_projection(character: Node3D, face: MeshInstance3D, face_surface: int) -> bool:
 	var facial := PosedMesh.world_vertices(face, face_surface)
+	var receivers := {}
 	var checked := 0
 	var active := 0
 	var farthest := 0.0
@@ -83,6 +91,7 @@ func check_projection(character: Node3D, face: MeshInstance3D, face_surface: int
 			var material = mesh.get_active_material(s)
 			if not material is ShaderMaterial or not material.get_shader_parameter("use_face_neck_blend"):
 				continue
+			var before := active
 			var mask: Image = material.get_shader_parameter("face_neck_blend_tex").get_image()
 			var ids: Image
 			if material.get_shader_parameter("use_material_id_tex"):
@@ -105,6 +114,13 @@ func check_projection(character: Node3D, face: MeshInstance3D, face_surface: int
 					for q in facial:
 						nearest = minf(nearest,p.distance_squared_to(q))
 					farthest = maxf(farthest,sqrt(nearest))
+			if active > before:
+				receivers[str(mesh.name)] = active - before
+	if character.name == &"RaidenShogun" and character.has_meta("parallel_soles"):
+		print("R5 active samples by mesh: ", receivers)
+		if receivers.size() != 2 or not receivers.has("肌") or not receivers.has("体") or face.mesh.surface_get_array_index_len(face_surface) != 1730 * 3:
+			push_error("Unexpected R5 face or projection receivers")
+			return false
 	var passed := active > 0 and farthest < 0.065
 	print("%s projection: %d/%d active samples, farthest from face %.5f m: %s" % [character.name,active,checked,farthest,"PASS" if passed else "FAIL"])
 	return passed

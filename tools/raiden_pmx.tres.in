@@ -1,0 +1,109 @@
+[gd_resource type="Resource" script_class="CharacterLook" format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/CharacterLook.cs" id="1_look"]
+[ext_resource type="Script" path="res://scripts/resources/LookSlot.cs" id="2_slot"]
+[ext_resource type="Shader" path="res://shaders/genshin_toon.gdshader" id="3_toon"]
+[ext_resource type="Shader" path="res://shaders/genshin_outline.gdshader" id="4_outline"]
+[ext_resource type="Resource" path="res://materials/presets/face.tres" id="5_face"]
+[ext_resource type="Resource" path="res://materials/presets/iris.tres" id="5_iris"]
+[ext_resource type="Resource" path="res://materials/presets/hair.tres" id="6_hair"]
+[ext_resource type="Resource" path="res://materials/presets/metal.tres" id="8_metal"]
+[ext_resource type="Resource" path="res://materials/presets/cloth.tres" id="9_cloth"]
+
+[ext_resource type="Texture2D" path="res://looks/ramps/raiden_shogun_ramp.png" id="20_ramp"]
+[ext_resource type="Texture2D" path="res://materials/textures/metal_matcap.png" id="40_matcap"]
+[ext_resource type="Texture2D" path="res://assets/raiden-shogun/official/r3/body_id.png" id="id_body"]
+[ext_resource type="Texture2D" path="res://assets/raiden-shogun/official/r3/hair_id.png" id="id_hair"]
+[ext_resource type="Texture2D" path="res://assets/raiden-shogun/official/r3/dress_id.png" id="id_dress"]
+
+[sub_resource type="Resource" id="slot_face"]
+script = ExtResource("2_slot")
+NamePatterns = PackedStringArray("面", "面2", "二重", "白目", "睫", "眉", "口舌", "齒")
+SlotName = "Face"
+LineWeight = 0.84
+Preset = ExtResource("5_face")
+DoubleSided = true
+EnableOutline = true
+OutlineWidth = 0.9
+OutlineDepthBias = -0.012
+IncludeInOutlineMask = false
+
+[sub_resource type="Resource" id="slot_skin"]
+script = ExtResource("2_slot")
+NamePatterns = PackedStringArray("肌", "指甲")
+SlotName = "Skin"
+Preset = ExtResource("9_cloth")
+RampRow = 0
+OutlineDepthBias = 0.003
+
+[sub_resource type="Resource" id="slot_hair_acc"]
+script = ExtResource("2_slot")
+NamePatterns = PackedStringArray("发饰", "BraidAccessory")
+SlotName = "HairAccessory"
+LineWeight = 0.65
+Preset = ExtResource("6_hair")
+DoubleSided = true
+MaterialIdTex = ExtResource("id_hair")
+
+[sub_resource type="Resource" id="slot_metal"]
+script = ExtResource("2_slot")
+NamePatterns = PackedStringArray("饰品2")
+SlotName = "Metal"
+LineWeight = 0.7
+Preset = ExtResource("8_metal")
+MaterialIdTex = ExtResource("id_hair")
+
+[sub_resource type="Resource" id="slot_iris"]
+script = ExtResource("2_slot")
+NamePatterns = PackedStringArray("目")
+SlotName = "Iris"
+Preset = ExtResource("5_iris")
+DoubleSided = true
+EnableOutline = false
+IncludeInOutlineMask = false
+
+[sub_resource type="Resource" id="slot_hair"]
+script = ExtResource("2_slot")
+NamePatterns = PackedStringArray("发")
+SlotName = "Hair"
+LineWeight = 1.08
+Preset = ExtResource("6_hair")
+DoubleSided = true
+MaterialIdTex = ExtResource("id_hair")
+
+[sub_resource type="Resource" id="slot_dress"]
+script = ExtResource("2_slot")
+NamePatterns = PackedStringArray("发饰2", "花", "Dress")
+SlotName = "Dress"
+LineWeight = 0.92
+Preset = ExtResource("9_cloth")
+DoubleSided = true
+MaterialIdTex = ExtResource("id_dress")
+
+[sub_resource type="Resource" id="slot_body"]
+script = ExtResource("2_slot")
+NamePatterns = PackedStringArray("体", "蝴蝶结", "左袖", "右袖")
+SlotName = "Body"
+Preset = ExtResource("9_cloth")
+OutlineDepthBias = 0.003
+MaterialIdTex = ExtResource("id_body")
+
+[sub_resource type="Resource" id="slot_legs"]
+script = ExtResource("2_slot")
+NamePatterns = PackedStringArray("下身")
+SlotName = "Legs"
+LineWeight = 0.82
+Preset = ExtResource("9_cloth")
+OutlineDepthBias = 0.003
+MaterialIdTex = ExtResource("id_body")
+
+[resource]
+script = ExtResource("1_look")
+DisplayName = "Raiden R3"
+ToonShader = ExtResource("3_toon")
+OutlineShader = ExtResource("4_outline")
+Slots = Array[ExtResource("2_slot")]([SubResource("slot_face"), SubResource("slot_skin"), SubResource("slot_hair_acc"), SubResource("slot_metal"), SubResource("slot_iris"), SubResource("slot_hair"), SubResource("slot_dress"), SubResource("slot_body"), SubResource("slot_legs")])
+FallbackPreset = ExtResource("9_cloth")
+ShadowRampTex = ExtResource("20_ramp")
+RampRowCount = 8
+MetalMatcapTex = ExtResource("40_matcap")

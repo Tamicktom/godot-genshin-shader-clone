@@ -24,6 +24,7 @@ from pathlib import Path
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
+AYAKA = "assets/ayaka/official" if (ROOT / "assets/ayaka/official/Ayaka.glb").is_file() else "assets/ayaka/source"
 OUT_DIR = ROOT / "looks/emission"
 
 # (albedo, output stem, hue range in degrees, min saturation, min value, UV circles (u, v, r))
@@ -37,7 +38,7 @@ JOBS = [
 	),
 	# Ayaka: Cryo Vision gem on the cloth atlas.
 	(
-		"assets/ayaka/source/Ayaka_服.png",
+		f"{AYAKA}/Ayaka_服.png",
 		"ayaka_cloth",
 		(165.0, 210.0), 0.3, 0.7,
 		[(0.05, 0.675, 0.05)],
@@ -69,7 +70,7 @@ def build(src: Path, hue: tuple[float, float], smin: float, vmin: float, circles
 	return mask.filter(ImageFilter.GaussianBlur(1.5))
 
 
-def raiden_weapon(albedo: Image.Image) -> Image.Image:
+def raiden_weapon(albedo: Image.Image, *, strokes_only: bool = False) -> Image.Image:
 	"""Keep the blade pattern legible in shadow and isolate the violet inlays."""
 	if albedo.size != (1024, 1024):
 		raise ValueError("Review Raiden weapon UV layout")
@@ -77,7 +78,11 @@ def raiden_weapon(albedo: Image.Image) -> Image.Image:
 	out = mask.load()
 	for i, (r, g, b) in enumerate(albedo.get_flattened_data()):
 		y, x = divmod(i, albedo.width)
-		if x < 255 and b > 150 and b >= r:
+		if strokes_only and x < 255:
+			# The PMX blade is almost entirely lavender. Isolate its pale strokes.
+			if g >= 225 and b >= 235 and r >= 230:
+				out[x, y] = 155
+		elif x < 255 and b > 150 and b >= r:
 			# The blade has a lavender field and near-white painted strokes.
 			out[x, y] = 128 + max(0, g - 135) // 2
 		elif b > 175 and b > g + 15 and r > g + 10:

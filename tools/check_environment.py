@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Check the 1280×720 P4.0 studio and garden sweeps listed in README.md."""
+import argparse
+
 from PIL import Image, ImageChops, ImageStat
 
 from check_raiden_studio import CAPTURES, load
@@ -14,25 +16,45 @@ def mean(image, box):
     return ImageStat.Stat(image.crop(box)).mean
 
 
-def garden(variant):
-    path = CAPTURES / f"raiden_outdoor_wide_{variant}.png"
-    if not path.is_file():
-        raise SystemExit(f"Missing {path}. Run the garden sweep first.")
-    image = Image.open(path).convert("RGB")
-    if image.size != (1280, 720):
-        raise SystemExit(f"Unexpected resolution in {path}")
-    return image
+class LightingViews:
+    """Match sample regions to the explicit capture profile, independent of F5."""
+
+    def __init__(self):
+        parser = argparse.ArgumentParser()
+        parser.add_argument("--raiden-r8", action="store_true", help="use the integrated local Raiden captures")
+        self.local = parser.parse_args().raiden_r8
+        self.folder = CAPTURES.parent / "raiden-migration/r8" if self.local else CAPTURES
+        self.cheek = (695, 418, 732, 446) if self.local else CHEEK
+        self.shadow = (775, 430, 799, 451) if self.local else SHADOW
+        self.iris = (657, 347, 682, 367) if self.local else IRIS
+
+    def face(self, variant):
+        return load("face_" + variant, self.folder)
+
+    def image(self, view, variant):
+        path = self.folder / f"raiden_{view}_{variant}.png"
+        with Image.open(path) as image:
+            if image.size != (1280, 720):
+                raise SystemExit(f"Unexpected resolution in {path}")
+            return image.convert("RGB")
+
+    def wide(self, variant):
+        return self.image("outdoor_wide", variant)
+
+    def bust(self, variant):
+        return self.image("outdoor_bust", variant)
 
 
 def main():
-    def face(variant):
-        return load("face_" + variant)
+    views = LightingViews()
+    face, garden = views.face, views.wide
+    sleeve = (34, 648, 205, 702) if views.local else SLEEVE
 
     def same(a, b, box=None):
         diff = ImageChops.difference(face(a), face(b))
         return (diff.crop(box) if box else diff).getbbox() is None
 
-    def red(variant, box=CHEEK):
+    def red(variant, box=views.cheek):
         return mean(face(variant), box)[0]
 
     near, far, off = [red(key) for key in ("night", "night_far", "night_nolamp")]
@@ -46,11 +68,11 @@ def main():
         "local light falls off": near > far + 15 and far > off + 15,
         "out of range matches off": same("night_outside", "night_nolamp"),
         "directional face bands retained": same("night_shade", "shade", (600, 280, 855, 460)),
-        "night fill cools shaded skin": red("night_p39", SHADOW) > red("night_nolamp", SHADOW) + 5,
-        "local light reaches cloth": red("night", SLEEVE) > red("night_nolamp", SLEEVE) + 20,
-        "iris protected": same("night", "night_nolamp", IRIS) and not local.crop(IRIS).getbbox(),
-        "warm local signal": mean(local, CHEEK)[0] > mean(local, CHEEK)[2] + 40,
-        "roof covers head": min(mean(face("interior_cover"), CHEEK)) > 245,
+        "night fill cools shaded skin": red("night_p39", views.shadow) > red("night_nolamp", views.shadow) + 5,
+        "local light reaches cloth": red("night", sleeve) > red("night_nolamp", sleeve) + 20,
+        "iris protected": same("night", "night_nolamp", views.iris) and not local.crop(views.iris).getbbox(),
+        "warm local signal": mean(local, views.cheek)[0] > mean(local, views.cheek)[2] + 40,
+        "roof covers head": min(mean(face("interior_cover"), views.cheek)) > 245,
         "interior light reaches skin": red("interior") > red("interior_nolamp") + 20,
         "garden sky darkens": dusk > twilight + 25 and twilight > midnight + 25,
         "garden path receives lamp": mean(garden("night"), path)[0] > mean(garden("night_nolamp"), path)[0] + 50,
