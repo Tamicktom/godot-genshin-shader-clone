@@ -2,9 +2,19 @@
 
 A [demonstração com robôs](../README.md#standalone-demo) usa geometria, paletas e rampas geradas em memória. Pode abrir o projeto sem `assets/`, `looks/` e `model-inbox/`. Use `-- --demo` para obter o mesmo resultado numa instalação completa. As exportações Linux e Windows Desktop usam os robôs. Não copie os modelos para a pasta de distribuição.
 
+<a id="onde-baixar-os-modelos-oficiais"></a>
+## Onde baixar os modelos oficiais
+
+Os modelos 3D das personagens **não são redistribuídos** neste repositório. Para testar as personagens localmente, baixe os pacotes MMD/PMX diretamente nos canais oficiais divulgados pela HoYoverse (ver [fontes e termos](../docs/references.md#modelos-oficiais)):
+
+1. **Anúncio oficial de distribuição de modelos 3D da HoYoverse:** [genshin.hoyoverse.com/m/ja/news/detail/104561](https://genshin.hoyoverse.com/m/ja/news/detail/104561) (orienta o download pelos ícones das personagens).
+2. **Perfil oficial no Aplaybox:** [aplaybox.com/u/680828836](https://www.aplaybox.com/u/680828836) — ponto de partida para localizar os pacotes de **Kamisato Ayaka (`神里绫华`)**, **Ganyu (`甘雨`)** e **Raiden Shogun + espada (`雷电将军` / `武器`)**.
+
+Salve os ZIPs sem modificar nos caminhos abaixo dentro de `model-inbox/` (o Git e o Godot ignoram esse diretório). Cada conversor valida o arquivo pelo [SHA-256 inspecionado](../docs/comparacao-modelos-pmx.md#entradas-e-procedência) e cada pacote traz o arquivo `readme【一定要看】.txt` (créditos miHoYo / 观海), cujos termos pedem não redistribuir os modelos nem fazer uso comercial.
+
 ## Preparar as personagens
 
-Use Godot 4.7 .NET, SDK .NET 8, Python 3.11+ e Pillow 12.1+. Defina `GODOT` com o caminho do executável. Guarde os três ZIPs intactos nas pastas abaixo. Cada conversor verifica a [versão pelo SHA-256](../docs/comparacao-modelos-pmx.md#entradas-e-procedência). O Git ignora os pacotes e as saídas `official/`. Guarde uma cópia privada fora da árvore.
+Use Godot 4.7 .NET, SDK .NET 8, Python 3.11+ e Pillow 12.1+. Defina `GODOT` com o caminho do executável. Guarde os três ZIPs baixados intactos nas pastas abaixo. Cada conversor verifica a [versão pelo SHA-256](../docs/comparacao-modelos-pmx.md#entradas-e-procedência). O Git ignora os pacotes e as saídas `official/`. Guarde uma cópia privada fora da árvore.
 
 | ZIP em `model-inbox/` | Instalação em `assets/` | Texturas e aparência |
 | --- | --- | --- |

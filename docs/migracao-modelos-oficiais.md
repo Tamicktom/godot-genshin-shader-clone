@@ -4,7 +4,9 @@
 
 **Objetivo** — permitir que outra pessoa prepare localmente os modelos a partir dos pacotes de origem, reproduza o visual no Godot 4.7 .NET com Forward+ e abra uma demonstração sem instalar os modelos. Avaliar a [limpeza do histórico](repo-cleanup-audit/README.md) em uma etapa separada, depois da validação.
 
-## Onde colocar os arquivos
+## Onde baixar e onde colocar os arquivos
+
+Baixe os pacotes MMD/PMX diretamente nos canais oficiais indicados em [referências](references.md#modelos-oficiais): o [anúncio oficial da HoYoverse](https://genshin.hoyoverse.com/m/ja/news/detail/104561) e o [perfil oficial no Aplaybox](https://www.aplaybox.com/u/680828836) (ver [assets/README.md](../assets/README.md#onde-baixar-os-modelos-oficiais) e os [hashes SHA-256 inspecionados](comparacao-modelos-pmx.md#entradas-e-procedência)).
 
 Copie o pacote original de cada personagem para [model-inbox/](../model-inbox/) na raiz do projeto. Pode enviar uma personagem por vez. Se houver um pacote único com várias personagens, deixe-o na raiz dessa pasta.
 

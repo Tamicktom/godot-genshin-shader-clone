@@ -18,7 +18,7 @@ dotnet build
 "$GODOT" --path . -- --demo
 ```
 
-**F5** selects each prepared local character, then its previous model if available, then a robot. Use `--demo` to force all three robots even with local models or legacy flags. Both desktop [export presets](export_presets.cfg) exclude the models, private looks, archives and screenshots. Exported builds always use robots. The repository still contains the older source files. See [optional assets and restoration](assets/README.md) before packaging source code.
+**F5** selects each prepared local character, then its previous model if available, then a robot. Use `--demo` to force all three robots even with local models or legacy flags. Both desktop [export presets](export_presets.cfg) exclude models, private looks, archives and screenshots, so exported builds always use robots. The public repository does not redistribute third-party character models; see [optional models and restoration](assets/README.md) for where to download them and how to prepare them locally.
 
 - **Tab** toggles the sidebar. Drag to orbit, scroll to zoom, use the arrows for the sun and **Space** for rotation. In the lineup, **3–5** frame individual robots and **6–8** frame their visors.
 - Choose **Estúdio** or **Jardim Costeiro** for the orange robot. Keys **5–9**, **0**, **X** and **/** frame the hand, arm, shoulder, back, profile, chest, boots and eyes. Facial maps, hair, sword and neck tests require the corresponding character.
@@ -35,7 +35,14 @@ When running a Linux release from a FAT volume mounted with `showexec`, extract 
 
 ## Optional character studies
 
-The [official model migration plan](docs/migracao-modelos-oficiais.md) and the [PMX comparison](docs/comparacao-modelos-pmx.md) describe the local packages and the scope of the checks. Keep downloaded archives in `model-inbox/{ayaka,ganyu,raiden-shogun}/`. Git and Godot ignore these local inputs. All three characters prefer their prepared local conversions. The [Raiden migration plan](docs/migracao-raiden.md) covers both the character and her separate sword. The [R1 baseline](docs/raiden-r1.md#reproducao) documents the 48 repeatable controls and two existing facial contrast test failures. Keep these captures in the ignored `screenshots/raiden-migration/` directory.
+Third-party Genshin Impact character models are **not** included in this repository. To run the optional character studies locally, obtain the official MMD/PMX packages directly from HoYoverse's distribution channels:
+
+- **HoYoverse official 3D model announcement:** [genshin.hoyoverse.com/m/ja/news/detail/104561](https://genshin.hoyoverse.com/m/ja/news/detail/104561) (download via the character icons).
+- **Aplaybox official profile:** [aplaybox.com/u/680828836](https://www.aplaybox.com/u/680828836) — locate Kamisato Ayaka (`神里绫华`), Ganyu (`甘雨`) and Raiden Shogun + sword (`雷电将军` / `武器`).
+
+Save the unmodified ZIP archives in `model-inbox/ayaka/ayaka.zip`, `model-inbox/ganyu/ganyu.zip` and `model-inbox/raiden-shogun/shogun.zip` (Git and Godot ignore `model-inbox/*`). Each preparation script checks the package against the [inspected SHA-256 hashes](docs/comparacao-modelos-pmx.md#entradas-e-procedência). Respect the miHoYo / 观海 terms included in each archive (`readme【一定要看】.txt` — no redistribution or commercial use); see [sources and terms](docs/references.md#modelos-oficiais) and [optional models and restoration](assets/README.md#onde-baixar-os-modelos-oficiais) for full setup details (including regenerating `looks/ramps/` and installing in Ayaka → Ganyu → Raiden order).
+
+The [official model migration plan](docs/migracao-modelos-oficiais.md) and the [PMX comparison](docs/comparacao-modelos-pmx.md) describe the local packages and the scope of the checks. All three characters prefer their prepared local conversions. The [Raiden migration plan](docs/migracao-raiden.md) covers both the character and her separate sword. The [R1 baseline](docs/raiden-r1.md#reproducao) documents the 48 repeatable controls and two existing facial contrast test failures. Keep these captures in the ignored `screenshots/raiden-migration/` directory.
 
 ## Current state
 
